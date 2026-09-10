@@ -274,9 +274,9 @@ function JoinPage() {
                     {employeeInfo.employeeId}
                   </Tag>
                 </Descriptions.Item>
-                <Descriptions.Item label={<><TeamOutlined /> 部門</>}>
+                {/* <Descriptions.Item label={<><TeamOutlined /> 部門</>}>
                   <Text>{employeeInfo.department}</Text>
-                </Descriptions.Item>
+                </Descriptions.Item> */}
               </Descriptions>
             </div>
 
