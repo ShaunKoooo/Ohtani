@@ -324,17 +324,6 @@ function JoinPage() {
                       }}>
                         {employeeInfo?.employeeId}
                       </Tag>
-                      {employeeInfo?.department && (
-                        <Tag icon={<TeamOutlined />} style={{
-                          fontSize: 16,
-                          padding: '6px 16px',
-                          background: THEME.accent,
-                          color: 'white',
-                          border: 'none'
-                        }}>
-                          {employeeInfo.department}
-                        </Tag>
-                      )}
                     </Space>
                   </div>
 
