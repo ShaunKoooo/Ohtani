@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Card, Input, Button, Typography, Space, Tag, message, Result, Descriptions } from 'antd'
-import { UserOutlined, CheckCircleOutlined, TeamOutlined, FlagOutlined } from '@ant-design/icons'
+import { UserOutlined, CheckCircleOutlined, FlagOutlined } from '@ant-design/icons'
 import { employeeApi } from '../services/api'
 
 const { Title, Text, Paragraph } = Typography
@@ -274,9 +274,6 @@ function JoinPage() {
                     {employeeInfo.employeeId}
                   </Tag>
                 </Descriptions.Item>
-                {/* <Descriptions.Item label={<><TeamOutlined /> 部門</>}>
-                  <Text>{employeeInfo.department}</Text>
-                </Descriptions.Item> */}
               </Descriptions>
             </div>
 
