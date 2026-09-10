@@ -1,47 +1,10 @@
-import { useState } from 'react'
-import { Tabs, Button, Space } from 'antd'
-import { HomeOutlined, UserOutlined, GiftOutlined, BarChartOutlined } from '@ant-design/icons'
+import { Button, Space } from 'antd'
+import { HomeOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import EmployeeManagement from '../components/EmployeeManagement'
-import PrizeManagement from '../components/PrizeManagement'
-import Statistics from '../components/Statistics'
 
 function AdminPage() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('employees')
-
-  const items = [
-    {
-      key: 'employees',
-      label: (
-        <span>
-          <UserOutlined />
-          員工管理
-        </span>
-      ),
-      children: <EmployeeManagement />
-    },
-    {
-      key: 'prizes',
-      label: (
-        <span>
-          <GiftOutlined />
-          獎項管理
-        </span>
-      ),
-      children: <PrizeManagement />
-    },
-    {
-      key: 'statistics',
-      label: (
-        <span>
-          <BarChartOutlined />
-          統計資訊
-        </span>
-      ),
-      children: <Statistics />
-    }
-  ]
 
   return (
     <div style={{
@@ -59,20 +22,15 @@ function AdminPage() {
           alignItems: 'center',
           marginBottom: 24
         }}>
-          <h1 style={{ margin: 0 }}>🛠️ 後台管理</h1>
+          <h1 style={{ margin: 0 }}>🏅 Cofit 第一屆運動會｜報名管理後台</h1>
           <Space>
             <Button icon={<HomeOutlined />} onClick={() => navigate('/')}>
-              返回首頁
+              返回報到頁
             </Button>
           </Space>
         </div>
 
-        <Tabs
-          activeKey={activeTab}
-          onChange={setActiveTab}
-          items={items}
-          size="large"
-        />
+        <EmployeeManagement />
       </div>
     </div>
   )

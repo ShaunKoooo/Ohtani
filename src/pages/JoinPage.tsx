@@ -196,7 +196,7 @@ function JoinPage() {
               <FlagOutlined style={{ fontSize: 60, color: 'white' }} />
             </div>
 
-            <Title level={2} style={{ color: THEME.primary, marginBottom: 8 }}>運動會報到</Title>
+            <Title level={2} style={{ color: THEME.primary, marginBottom: 8 }}>Cofit 第一屆運動會</Title>
             <Paragraph style={{ color: '#666', marginBottom: 32, fontSize: 16 }}>
               請輸入您的員工編號完成報到並查看用餐桌號
             </Paragraph>
