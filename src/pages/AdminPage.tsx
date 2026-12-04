@@ -1,7 +1,8 @@
-import { Button, Space } from 'antd'
+import { Button, Space, Tabs } from 'antd'
 import { HomeOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import EmployeeManagement from '../components/EmployeeManagement'
+import GiftExchangePanel from '../components/GiftExchangePanel'
 
 function AdminPage() {
   const navigate = useNavigate()
@@ -22,7 +23,7 @@ function AdminPage() {
           alignItems: 'center',
           marginBottom: 24
         }}>
-          <h1 style={{ margin: 0 }}>🏅 Cofit 第一屆運動會｜報名管理後台</h1>
+          <h1 style={{ margin: 0 }}>🎄 Cofit 聖誕派對｜管理後台</h1>
           <Space>
             <Button icon={<HomeOutlined />} onClick={() => navigate('/')}>
               返回報到頁
@@ -30,7 +31,14 @@ function AdminPage() {
           </Space>
         </div>
 
-        <EmployeeManagement />
+        <Tabs
+          defaultActiveKey="employees"
+          destroyOnHidden
+          items={[
+            { key: 'employees', label: '👥 人員與報到', children: <EmployeeManagement /> },
+            { key: 'exchange', label: '🎁 交換禮物', children: <GiftExchangePanel /> },
+          ]}
+        />
       </div>
     </div>
   )
