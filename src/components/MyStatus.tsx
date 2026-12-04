@@ -53,8 +53,6 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
           }
           if (!before.exchange && data.exchange) {
             notify(`🎁 你拿到 ${data.exchange.receivedGiftNumber} 號禮物！`)
-          } else if (!before.exchange?.giverName && data.exchange?.giverName) {
-            notify(`🎄 送禮人揭曉：${data.exchange.giverName}`)
           }
           if (!before.prize && data.prize) {
             notify(`🎉 恭喜抽中 ${data.prize.name}！`)
@@ -141,17 +139,9 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
               <div style={{ fontSize: 72, fontWeight: 'bold', lineHeight: 1.1 }}>
                 {exchange.receivedGiftNumber}<span style={{ fontSize: 22, marginLeft: 4 }}>號</span>
               </div>
-              {exchange.giverName ? (
-                <div style={{ marginTop: 12, padding: '10px 12px', background: 'rgba(255,255,255,0.15)', borderRadius: 10 }}>
-                  <div style={{ fontSize: 13, opacity: 0.85 }}>這份禮物是</div>
-                  <div style={{ fontSize: 24, fontWeight: 'bold' }}>{exchange.giverName}</div>
-                  <div style={{ fontSize: 13, opacity: 0.85 }}>送的，記得去說聲謝謝 🎄</div>
-                </div>
-              ) : (
-                <div style={{ fontSize: 14, marginTop: 8, opacity: 0.9 }}>
-                  請到禮物區領取 {exchange.receivedGiftNumber} 號禮物<br />送禮人稍後揭曉…
-                </div>
-              )}
+              <div style={{ fontSize: 14, marginTop: 8, opacity: 0.9 }}>
+                請到禮物區領取 {exchange.receivedGiftNumber} 號禮物 🎄
+              </div>
             </div>
           ) : (
             <div style={box(THEME.goldSoft, { border: `2px dashed ${THEME.gold}` })}>

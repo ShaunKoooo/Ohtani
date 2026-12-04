@@ -10,7 +10,6 @@ const STEP_ITEMS = [
   { title: '已截止', description: '不再接受新禮物' },
   { title: '已配對', description: '只有後台看得到' },
   { title: '公開號碼', description: '手機顯示拿到幾號' },
-  { title: '揭曉送禮人', description: '手機顯示誰送的' },
 ]
 
 function GiftExchangePanel() {
@@ -91,7 +90,7 @@ function GiftExchangePanel() {
         return (
           <Space>
             <Button type="primary" size="large" danger loading={busy}
-              onClick={() => run('公開禮物號碼', '所有人的手機會在幾秒內顯示「你拿到 N 號禮物」，公開後不能重抽。', () => exchangeApi.reveal('revealGift'))}>
+              onClick={() => run('公開禮物號碼', '所有人的手機會在幾秒內顯示「你拿到 N 號禮物」，公開後不能重抽。送禮人只會顯示在後台。', () => exchangeApi.reveal('revealGift'))}>
               📱 公開禮物號碼
             </Button>
             <Button size="large" disabled={busy}
@@ -101,12 +100,6 @@ function GiftExchangePanel() {
           </Space>
         )
       case 'revealGift':
-        return (
-          <Button type="primary" size="large" danger loading={busy}
-            onClick={() => run('揭曉送禮人', '所有人的手機會顯示「這份禮物是誰送的」。', () => exchangeApi.reveal('revealGiver'))}>
-            🎄 揭曉送禮人
-          </Button>
-        )
       case 'revealGiver':
         return <Tag color="green" style={{ fontSize: 16, padding: '6px 12px' }}>交換禮物已全部完成 🎉</Tag>
     }
