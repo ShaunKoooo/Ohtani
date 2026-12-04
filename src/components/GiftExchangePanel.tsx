@@ -3,6 +3,7 @@ import { Alert, Button, Card, Modal, Space, Statistic, Steps, Table, Tag, messag
 import { exchangeApi } from '../services/api'
 import type { ExchangePhase, ExchangeResult, ExchangeState } from '../types'
 import { EXCHANGE_PHASE_ORDER, phaseAtLeast } from '../types'
+import { tableLabel } from '../utils'
 
 const STEP_ITEMS = [
   { title: '登記中', description: '報到時可登記禮物' },
@@ -141,7 +142,7 @@ function GiftExchangePanel() {
       key: 'table',
       width: 150,
       render: (_: unknown, r: ExchangeResult) =>
-        [r.receiver.area, r.receiver.tableNumber && `${r.receiver.tableNumber} 桌`].filter(Boolean).join('・') || '-',
+        [r.receiver.area, tableLabel(r.receiver.tableNumber)].filter(Boolean).join('・') || '-',
     },
   ]
 

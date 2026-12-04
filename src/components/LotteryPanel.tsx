@@ -6,6 +6,7 @@ import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant
 import { drawApi, prizeApi } from '../services/api'
 import type { Audience, DrawFilter, DrawRecord, GenderFilter, Prize } from '../types'
 import { AUDIENCE_LABEL, GENDER_FILTER_LABEL } from '../types'
+import { tableLabel } from '../utils'
 
 const audienceOptions = (Object.keys(AUDIENCE_LABEL) as Audience[]).map((v) => ({ value: v, label: AUDIENCE_LABEL[v] }))
 const genderOptions = (Object.keys(GENDER_FILTER_LABEL) as GenderFilter[]).map((v) => ({ value: v, label: GENDER_FILTER_LABEL[v] }))
@@ -217,7 +218,7 @@ function LotteryPanel() {
       key: 'table',
       width: 140,
       render: (_: unknown, r: DrawRecord) =>
-        [r.employee.area, r.employee.tableNumber && `${r.employee.tableNumber} 桌`].filter(Boolean).join('・') || '-',
+        [r.employee.area, tableLabel(r.employee.tableNumber)].filter(Boolean).join('・') || '-',
     },
     { title: '時間', key: 'time', width: 180, render: (_: unknown, r: DrawRecord) => new Date(r.drawnAt).toLocaleString('zh-TW') },
     {
@@ -310,7 +311,7 @@ function LotteryPanel() {
                       <div key={r.employee.id} style={{ fontSize: 20, fontWeight: 'bold', lineHeight: 1.6 }}>
                         {r.employee.name}
                         <span style={{ fontSize: 14, color: '#888', marginLeft: 8 }}>
-                          {[r.employee.id, r.employee.area, r.employee.tableNumber && `${r.employee.tableNumber} 桌`].filter(Boolean).join(' · ')}
+                          {[r.employee.id, r.employee.area, tableLabel(r.employee.tableNumber)].filter(Boolean).join(' · ')}
                         </span>
                       </div>
                     ))}

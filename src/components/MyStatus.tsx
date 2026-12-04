@@ -3,6 +3,7 @@ import { Button, Spin, Typography, message } from 'antd'
 import { employeeApi } from '../services/api'
 import type { MeResponse } from '../types'
 import { THEME } from '../theme'
+import { isNamedTable } from '../utils'
 
 const { Title, Text } = Typography
 
@@ -111,7 +112,8 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
             {employee.area ? `${employee.area}｜用餐桌號` : '用餐桌號'}
           </Text>
           <div style={{ fontSize: 56, fontWeight: 'bold', lineHeight: 1.1, color: 'white' }}>
-            {employee.tableNumber}<span style={{ fontSize: 20, marginLeft: 4 }}>桌</span>
+            {employee.tableNumber}
+            {!isNamedTable(employee.tableNumber) && <span style={{ fontSize: 20, marginLeft: 4 }}>桌</span>}
           </div>
         </div>
       ) : (

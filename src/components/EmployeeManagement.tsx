@@ -3,6 +3,7 @@ import { Table, Button, Modal, Form, Input, message, Space, Upload, Card, DatePi
 import { PlusOutlined, UploadOutlined, ReloadOutlined, DeleteOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { employeeApi } from '../services/api'
 import type { Employee } from '../types'
+import { tableLabel } from '../utils'
 
 function EmployeeManagement() {
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -194,7 +195,7 @@ function EmployeeManagement() {
       dataIndex: 'tableNumber',
       key: 'tableNumber',
       width: 80,
-      render: (tableNumber: string | null) => tableNumber ? `${tableNumber} 桌` : '-'
+      render: (tableNumber: string | null) => tableLabel(tableNumber) || '-'
     },
     {
       title: '報到狀態',
