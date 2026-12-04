@@ -8,6 +8,7 @@ export interface Employee {
   department?: string
   hireDate?: string
   gender?: Gender | null
+  area?: string | null
   tableNumber?: string | null
   hasCheckedIn?: boolean
   checkedInAt?: string
@@ -27,6 +28,7 @@ export interface CheckinResponse {
   employee?: {
     name: string
     employeeId: string
+    area?: string | null
     tableNumber?: string | null
     hasGift?: boolean
     giftNumber?: number | null
@@ -68,6 +70,7 @@ export interface ExchangeState {
 export interface ExchangePerson {
   employeeId: string
   name: string
+  area?: string | null
   tableNumber?: string | null
 }
 
@@ -105,6 +108,7 @@ export interface DrawRecord {
     id: string
     name: string
     department?: string | null
+    area?: string | null
     tableNumber?: string | null
     gender?: Gender | null
   }
@@ -125,6 +129,7 @@ export interface MeResponse {
   employee: {
     name: string
     employeeId?: string
+    area?: string | null
     tableNumber?: string | null
     hasGift: boolean
     giftNumber?: number | null

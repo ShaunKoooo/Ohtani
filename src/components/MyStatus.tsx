@@ -99,7 +99,9 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
       {/* 桌號 */}
       {employee.tableNumber ? (
         <div style={box(THEME.green, { color: 'white' })}>
-          <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 15 }}>用餐桌號</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 15 }}>
+            {employee.area ? `${employee.area}｜用餐桌號` : '用餐桌號'}
+          </Text>
           <div style={{ fontSize: 56, fontWeight: 'bold', lineHeight: 1.1, color: 'white' }}>
             {employee.tableNumber}<span style={{ fontSize: 20, marginLeft: 4 }}>桌</span>
           </div>

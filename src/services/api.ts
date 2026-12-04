@@ -53,7 +53,7 @@ export const employeeApi = {
   create: async (employee: {
     employeeId: string
     name: string
-    department?: string
+    area?: string
     hireDate?: string
     gender?: 'M' | 'F'
     tableNumber?: string

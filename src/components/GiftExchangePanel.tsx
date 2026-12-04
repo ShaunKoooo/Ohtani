@@ -137,10 +137,11 @@ function GiftExchangePanel() {
       render: (_: unknown, r: ExchangeResult) => `${r.receiver.name}（${r.receiver.employeeId}）`,
     },
     {
-      title: '收禮人桌號',
+      title: '收禮人區域／桌號',
       key: 'table',
-      width: 110,
-      render: (_: unknown, r: ExchangeResult) => r.receiver.tableNumber ? `${r.receiver.tableNumber} 桌` : '-',
+      width: 150,
+      render: (_: unknown, r: ExchangeResult) =>
+        [r.receiver.area, r.receiver.tableNumber && `${r.receiver.tableNumber} 桌`].filter(Boolean).join('・') || '-',
     },
   ]
 

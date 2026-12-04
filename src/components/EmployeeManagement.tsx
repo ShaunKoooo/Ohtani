@@ -63,12 +63,32 @@ function EmployeeManagement() {
         message.warning(`${duplicates.length} 位員工已存在，已跳過`)
       }
       if (skipped && skipped.length > 0) {
-        message.warning(`${skipped.length} 筆記錄被跳過（不克參加或資料不完整）`)
+        Modal.warning({
+          title: `${skipped.length} 筆資料被跳過`,
+          width: 560,
+          content: (
+            <ul style={{ maxHeight: 360, overflow: 'auto', paddingLeft: 20, marginTop: 12 }}>
+              {skipped.map((item: { row?: number; employeeId?: string; name?: string; reason: string }, i: number) => (
+                <li key={i}>
+                  {[item.row && `第 ${item.row} 列`, item.employeeId, item.name].filter(Boolean).join(' ')}：{item.reason}
+                </li>
+              ))}
+            </ul>
+          ),
+        })
       }
 
       loadEmployees()
     } catch (error: any) {
-      message.error(error.response?.data?.error || '匯入失敗')
+      const data = error.response?.data
+      if (data?.missingColumns?.length) {
+        Modal.error({
+          title: 'CSV 欄位不齊，整份檔案未匯入',
+          content: `缺少欄位：${data.missingColumns.join('、')}。需要：員編、姓名、區域、桌號、性別`,
+        })
+      } else {
+        message.error(data?.error || '匯入失敗')
+      }
       console.error(error)
     }
     return false // 阻止自動上傳
@@ -187,9 +207,9 @@ function EmployeeManagement() {
       width: 100
     },
     {
-      title: '部門',
-      dataIndex: 'department',
-      key: 'department',
+      title: '區域',
+      dataIndex: 'area',
+      key: 'area',
       width: 120
     },
     {
@@ -377,10 +397,10 @@ function EmployeeManagement() {
           </Form.Item>
 
           <Form.Item
-            name="department"
-            label="部門"
+            name="area"
+            label="區域"
           >
-            <Input placeholder="例如：資訊部（選填）" />
+            <Input placeholder="選填" />
           </Form.Item>
 
           <Form.Item
@@ -420,14 +440,15 @@ function EmployeeManagement() {
 
         <div>
           <pre style={{ background: 'white', padding: 12, borderRadius: 4, overflow: 'auto' }}>
-{`員編,姓名,性別,部門名稱,桌號,參加
-E001,張三,男,資訊部,1,是，我會出席
-E002,李四,女,業務部,2,是，我會出席
-E003,王五,男,行銷部,3,是，我會出席`}
+{`員編,姓名,區域,桌號,性別
+E001,張三,台北,1,男
+E002,李四,台北,2,女
+E003,王五,新竹,3,男`}
           </pre>
           <p style={{ margin: '8px 0 0', color: '#666', fontSize: 12 }}>
             • 欄位依標題列名稱對應，順序不拘；標題列之前的內容會自動跳過<br/>
-            • 必填欄位：「員編」、「姓名」；「性別」（男／女）、「部門名稱」、「桌號」、「到職日期」為選填<br/>
+            • 必填欄位：「員編」、「姓名」、「區域」、「桌號」、「性別」（男／女），缺任何一欄整份檔案都不會匯入<br/>
+            • 個別資料列缺值時會跳過該列，並在匯入結果列出<br/>
             • 員編不分大小寫，匯入時會統一轉成大寫<br/>
             • 若有「參加」欄位，只會匯入以「是」開頭的人；沒有此欄位則全部匯入
           </p>

@@ -178,7 +178,13 @@ function LotteryPanel() {
     { title: '獎項', key: 'prize', render: (_: unknown, r: DrawRecord) => r.prize.name },
     { title: '提供者', key: 'sponsor', render: (_: unknown, r: DrawRecord) => r.prize.sponsor || '-' },
     { title: '得主', key: 'name', render: (_: unknown, r: DrawRecord) => `${r.employee.name}（${r.employee.id}）` },
-    { title: '桌號', key: 'table', width: 80, render: (_: unknown, r: DrawRecord) => r.employee.tableNumber ? `${r.employee.tableNumber} 桌` : '-' },
+    {
+      title: '區域／桌號',
+      key: 'table',
+      width: 140,
+      render: (_: unknown, r: DrawRecord) =>
+        [r.employee.area, r.employee.tableNumber && `${r.employee.tableNumber} 桌`].filter(Boolean).join('・') || '-',
+    },
     { title: '時間', key: 'time', width: 180, render: (_: unknown, r: DrawRecord) => new Date(r.drawnAt).toLocaleString('zh-TW') },
   ]
 
@@ -253,7 +259,7 @@ function LotteryPanel() {
                       <div key={r.employee.id} style={{ fontSize: 20, fontWeight: 'bold', lineHeight: 1.6 }}>
                         {r.employee.name}
                         <span style={{ fontSize: 14, color: '#888', marginLeft: 8 }}>
-                          {r.employee.id}{r.employee.tableNumber ? ` · ${r.employee.tableNumber} 桌` : ''}
+                          {[r.employee.id, r.employee.area, r.employee.tableNumber && `${r.employee.tableNumber} 桌`].filter(Boolean).join(' · ')}
                         </span>
                       </div>
                     ))}
