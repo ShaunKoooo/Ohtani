@@ -34,6 +34,14 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
       try {
         const data: MeResponse = await employeeApi.getMe(employeeId)
         if (!alive || !data.success) return
+
+        // 後台取消了報到：回到輸入員編畫面
+        if (data.employee.hasCheckedIn === false) {
+          message.info('報到狀態已被重置，請重新報到')
+          onSwitchUser()
+          return
+        }
+
         const before = prev.current
 
         // 有新消息時提醒（第一次載入不提醒）
@@ -70,7 +78,7 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
       alive = false
       clearInterval(timer)
     }
-  }, [employeeId])
+  }, [employeeId, onSwitchUser])
 
   if (error) {
     return (

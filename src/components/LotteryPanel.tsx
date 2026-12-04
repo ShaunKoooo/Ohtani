@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Alert, Button, Card, Col, Form, Input, InputNumber, Modal, Radio, Row, Select, Space, Table, Tag, message,
+  Alert, Button, Card, Col, Form, Input, InputNumber, Modal, Popconfirm, Radio, Row, Select, Space, Table, Tag, message,
 } from 'antd'
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { drawApi, prizeApi } from '../services/api'
@@ -118,6 +118,29 @@ function LotteryPanel() {
     })
   }
 
+  const clearPrizeRecords = async (prize: Prize) => {
+    try {
+      const res = await drawApi.reset(prize.id)
+      message.success(`已清除「${prize.name}」${res.deletedRecords ?? ''} 筆紀錄`)
+      setLastResults([])
+      load()
+    } catch (error: any) {
+      message.error(error.response?.data?.error || '清除失敗')
+    }
+  }
+
+  const revokeRecord = async (record: DrawRecord) => {
+    if (record.id == null) return
+    try {
+      await drawApi.removeRecord(record.id)
+      message.success(`已撤銷 ${record.employee.name} 的「${record.prize.name}」，可以重抽`)
+      setLastResults((prev) => prev.filter((r) => r.id !== record.id))
+      load()
+    } catch (error: any) {
+      message.error(error.response?.data?.error || '撤銷失敗')
+    }
+  }
+
   const draw = async () => {
     if (!selectedPrize) return
     setDrawing(true)
@@ -160,7 +183,7 @@ function LotteryPanel() {
     {
       title: '',
       key: 'actions',
-      width: 180,
+      width: 220,
       render: (_: unknown, p: Prize) => (
         <Space size={4}>
           <Button size="small" type={prizeId === p.id ? 'primary' : 'default'} disabled={p.remaining === 0}
@@ -168,6 +191,17 @@ function LotteryPanel() {
             {p.remaining === 0 ? '已抽完' : '抽這個'}
           </Button>
           <Button size="small" icon={<EditOutlined />} onClick={() => openEditor(p)} />
+          {p.remaining < p.quantity && (
+            <Popconfirm
+              title={`清除「${p.name}」的 ${p.quantity - p.remaining} 筆中獎紀錄？`}
+              okText="清除"
+              cancelText="不要"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => clearPrizeRecords(p)}
+            >
+              <Button size="small" icon={<ReloadOutlined />} title="清除此獎紀錄" />
+            </Popconfirm>
+          )}
           <Button size="small" danger icon={<DeleteOutlined />} onClick={() => deletePrize(p)} />
         </Space>
       ),
@@ -186,6 +220,23 @@ function LotteryPanel() {
         [r.employee.area, r.employee.tableNumber && `${r.employee.tableNumber} 桌`].filter(Boolean).join('・') || '-',
     },
     { title: '時間', key: 'time', width: 180, render: (_: unknown, r: DrawRecord) => new Date(r.drawnAt).toLocaleString('zh-TW') },
+    {
+      title: '',
+      key: 'actions',
+      width: 90,
+      render: (_: unknown, r: DrawRecord) => (
+        <Popconfirm
+          title={`撤銷 ${r.employee.name} 的「${r.prize.name}」？`}
+          description="獎項數量會回補，這個人可以再被抽"
+          okText="撤銷"
+          cancelText="不要"
+          okButtonProps={{ danger: true }}
+          onConfirm={() => revokeRecord(r)}
+        >
+          <Button size="small" type="link" danger disabled={r.id == null}>撤銷</Button>
+        </Popconfirm>
+      ),
+    },
   ]
 
   return (

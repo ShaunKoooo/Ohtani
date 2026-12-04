@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Table, Button, Modal, Form, Input, message, Space, Upload, Card, DatePicker, Select, Tag } from 'antd'
-import { PlusOutlined, UploadOutlined, ReloadOutlined, WarningOutlined, DeleteOutlined, CheckCircleOutlined } from '@ant-design/icons'
-import { employeeApi, systemApi } from '../services/api'
+import { Table, Button, Modal, Form, Input, message, Space, Upload, Card, DatePicker, Select, Tag, Popconfirm } from 'antd'
+import { PlusOutlined, UploadOutlined, ReloadOutlined, DeleteOutlined, CheckCircleOutlined } from '@ant-design/icons'
+import { employeeApi } from '../services/api'
 import type { Employee } from '../types'
 
 function EmployeeManagement() {
@@ -141,56 +141,24 @@ function EmployeeManagement() {
     })
   }
 
-  const handleReset = () => {
-    Modal.confirm({
-      title: '重置報到狀態',
-      icon: <WarningOutlined style={{ color: '#faad14' }} />,
-      content: (
-        <div>
-          <p>這將會清除所有人員的報到狀態、禮物編號與交換禮物配對。</p>
-          <p style={{ marginTop: 12, color: '#52c41a', fontWeight: 'bold' }}>✓ 保留人員資料</p>
-        </div>
-      ),
-      okText: '確認重置',
-      cancelText: '取消',
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          await systemApi.reset()
-          message.success('報到狀態已重置')
-          loadEmployees()
-        } catch (error: any) {
-          message.error(error.response?.data?.error || '重置失敗')
-          console.error(error)
-        }
-      }
-    })
+  const handleCancelCheckin = async (employee: Employee) => {
+    try {
+      await employeeApi.cancelCheckin(employee.employeeId)
+      message.success(`已取消 ${employee.name} 的報到`)
+      loadEmployees()
+    } catch (error: any) {
+      message.error(error.response?.data?.error || '取消報到失敗')
+    }
   }
 
-  const handleResetAll = () => {
-    Modal.confirm({
-      title: '完全重置系統',
-      icon: <DeleteOutlined style={{ color: '#ff4d4f' }} />,
-      content: (
-        <div>
-          <p style={{ color: '#ff4d4f', fontWeight: 'bold', fontSize: 16 }}>⚠️ 這是不可逆的操作！</p>
-          <p>這將會刪除所有人員與報名資料，系統將回到初始狀態！</p>
-        </div>
-      ),
-      okText: '確認完全重置',
-      cancelText: '取消',
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        try {
-          const result = await systemApi.resetAll()
-          message.success(`完全重置成功：刪除了 ${result.details.deletedEmployees} 位員工`)
-          loadEmployees()
-        } catch (error: any) {
-          message.error(error.response?.data?.error || '重置失敗')
-          console.error(error)
-        }
-      }
-    })
+  const handleDelete = async (employee: Employee) => {
+    try {
+      await employeeApi.remove(employee.id)
+      message.success(`已刪除 ${employee.name}`)
+      loadEmployees()
+    } catch (error: any) {
+      message.error(error.response?.data?.error || '刪除失敗')
+    }
   }
 
   const columns = [
@@ -274,6 +242,35 @@ function EmployeeManagement() {
       width: 180,
       render: (date: string) => date ? new Date(date).toLocaleString('zh-TW') : '-'
     },
+    {
+      title: '',
+      key: 'actions',
+      width: 150,
+      render: (_: unknown, record: Employee) => (
+        <Space size={0}>
+          {record.hasCheckedIn && (
+            <Popconfirm
+              title={`取消 ${record.name} 的報到？`}
+              description="禮物編號和中獎紀錄會一起清掉"
+              okText="取消報到"
+              cancelText="不要"
+              onConfirm={() => handleCancelCheckin(record)}
+            >
+              <Button size="small" type="link">取消報到</Button>
+            </Popconfirm>
+          )}
+          <Popconfirm
+            title={`刪除 ${record.name}？`}
+            okText="刪除"
+            cancelText="不要"
+            okButtonProps={{ danger: true }}
+            onConfirm={() => handleDelete(record)}
+          >
+            <Button size="small" type="link" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </Space>
+      )
+    },
   ]
 
   return (
@@ -307,20 +304,6 @@ function EmployeeManagement() {
           onClick={loadEmployees}
         >
           重新整理
-        </Button>
-        <Button
-          icon={<WarningOutlined />}
-          onClick={handleReset}
-          style={{ marginLeft: 'auto' }}
-        >
-          重置報到狀態（保留人員資料）
-        </Button>
-        <Button
-          danger
-          icon={<DeleteOutlined />}
-          onClick={handleResetAll}
-        >
-          完全重置（刪除所有資料）
         </Button>
       </Space>
 

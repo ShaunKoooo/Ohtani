@@ -131,6 +131,7 @@ export interface MeResponse {
     employeeId?: string
     area?: string | null
     tableNumber?: string | null
+    hasCheckedIn?: boolean
     hasGift: boolean
     giftNumber?: number | null
   }

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import EmployeeManagement from '../components/EmployeeManagement'
 import GiftExchangePanel from '../components/GiftExchangePanel'
 import LotteryPanel from '../components/LotteryPanel'
+import ResetPanel from '../components/ResetPanel'
 
 function AdminPage() {
   const navigate = useNavigate()
@@ -39,6 +40,7 @@ function AdminPage() {
             { key: 'employees', label: '👥 人員與報到', children: <EmployeeManagement /> },
             { key: 'exchange', label: '🎁 交換禮物', children: <GiftExchangePanel /> },
             { key: 'lottery', label: '🎉 加碼抽獎', children: <LotteryPanel /> },
+            { key: 'reset', label: '🧪 測試／重置', children: <ResetPanel /> },
           ]}
         />
       </div>

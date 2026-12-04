@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Card, Input, Button, Typography, Space, Tag, message, Alert } from 'antd'
 import { UserOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { employeeApi, exchangeApi } from '../services/api'
@@ -100,13 +100,13 @@ function JoinPage() {
     }
   }
 
-  const handleSwitchUser = () => {
+  const handleSwitchUser = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
     setMyId(null)
     setPending(null)
     setEmployeeId('')
     setStep('input')
-  }
+  }, [])
 
   const primaryButtonStyle = {
     background: THEME.primary,

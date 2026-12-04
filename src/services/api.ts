@@ -25,6 +25,18 @@ export const employeeApi = {
     return response.data
   },
 
+  // 取消單一人員報到（測試／現場修正）
+  cancelCheckin: async (employeeId: string) => {
+    const response = await api.delete(`/checkin/${employeeId}`)
+    return response.data
+  },
+
+  // 刪除人員（用資料庫 id）
+  remove: async (id: number) => {
+    const response = await api.delete(`/employees/${id}`)
+    return response.data
+  },
+
   // 後台補登／取消交換禮物
   setGift: async (employeeId: string, hasGift: boolean) => {
     const response = await api.patch(`/employees/${employeeId}/gift`, { hasGift })
@@ -108,6 +120,10 @@ export const drawApi = {
   eligibleCount: async (filter: DrawFilter) =>
     (await api.get('/draw/eligible-count', { params: filter })).data,
   getRecords: async () => (await api.get('/draw/records')).data,
+  // 清除中獎紀錄：給 prizeId 只清該獎項，不給清全部
+  reset: async (prizeId?: number) => (await api.post('/draw/reset', prizeId ? { prizeId } : {})).data,
+  // 撤銷單筆中獎紀錄
+  removeRecord: async (id: number) => (await api.delete(`/draw/records/${id}`)).data,
 }
 
 // ========== 系統管理 ==========
