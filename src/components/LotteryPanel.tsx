@@ -324,7 +324,7 @@ function LotteryPanel() {
       </Row>
 
       <Card title={`中獎紀錄（${records.length}）`}>
-        <Table columns={recordColumns} dataSource={records} rowKey={(r) => `${r.employee.id}-${r.prize.id}`} pagination={{ pageSize: 20 }} size="middle" />
+        <Table columns={recordColumns} dataSource={records} rowKey={(r) => `${r.employee.id}-${r.prize.id}`} pagination={{ defaultPageSize: 20, pageSizeOptions: [20, 50, 100], showSizeChanger: true }} size="middle" />
       </Card>
 
       <Modal

@@ -346,7 +346,8 @@ function EmployeeManagement() {
         rowKey="id"
         loading={loading}
         pagination={{
-          pageSize: 20,
+          defaultPageSize: 50,
+          pageSizeOptions: [20, 50, 100, 200],
           showSizeChanger: true,
           showTotal: (total) => `共 ${total} 筆`
         }}
