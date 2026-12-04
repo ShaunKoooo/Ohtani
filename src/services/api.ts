@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { DrawFilter, Prize } from '../types'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api'
 
@@ -18,9 +19,21 @@ export const employeeApi = {
     return response.data
   },
 
-  // 報到
-  checkin: async (employeeId: string) => {
-    const response = await api.post('/checkin', { employeeId })
+  // 報到（hasGift：是否有帶交換禮物）
+  checkin: async (employeeId: string, hasGift: boolean) => {
+    const response = await api.post('/checkin', { employeeId, hasGift })
+    return response.data
+  },
+
+  // 後台補登／取消交換禮物
+  setGift: async (employeeId: string, hasGift: boolean) => {
+    const response = await api.patch(`/employees/${employeeId}/gift`, { hasGift })
+    return response.data
+  },
+
+  // 手機「我的頁面」
+  getMe: async (employeeId: string) => {
+    const response = await api.get(`/me/${employeeId}`)
     return response.data
   },
 
@@ -58,6 +71,41 @@ export const employeeApi = {
     })
     return response.data
   }
+}
+
+// ========== 交換禮物 ==========
+
+export const exchangeApi = {
+  getState: async () => (await api.get('/exchange/state')).data,
+  lock: async () => (await api.post('/exchange/lock')).data,
+  unlock: async () => (await api.post('/exchange/unlock')).data,
+  match: async (force = false) => (await api.post('/exchange/match', { force })).data,
+  reveal: async (phase: 'revealGift' | 'revealGiver') =>
+    (await api.post('/exchange/reveal', { phase })).data,
+  reset: async () => (await api.post('/exchange/reset')).data,
+  getResults: async () => (await api.get('/exchange/results')).data,
+}
+
+// ========== 加碼抽獎 ==========
+
+type PrizeInput = Pick<Prize, 'name' | 'quantity' | 'audience' | 'gender'> & {
+  sponsor?: string
+  sortOrder?: number
+}
+
+export const prizeApi = {
+  getAll: async () => (await api.get('/prizes')).data,
+  create: async (prize: PrizeInput) => (await api.post('/prizes', prize)).data,
+  update: async (id: number, prize: PrizeInput) => (await api.put(`/prizes/${id}`, prize)).data,
+  remove: async (id: number) => (await api.delete(`/prizes/${id}`)).data,
+}
+
+export const drawApi = {
+  batch: async (prizeId: number, count: number, filter: DrawFilter) =>
+    (await api.post('/draw/batch', { prizeId, count, filter })).data,
+  eligibleCount: async (filter: DrawFilter) =>
+    (await api.get('/draw/eligible-count', { params: filter })).data,
+  getRecords: async () => (await api.get('/draw/records')).data,
 }
 
 // ========== 系統管理 ==========
