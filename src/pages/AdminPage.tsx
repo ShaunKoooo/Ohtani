@@ -3,6 +3,7 @@ import { HomeOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import EmployeeManagement from '../components/EmployeeManagement'
 import GiftExchangePanel from '../components/GiftExchangePanel'
+import LotteryPanel from '../components/LotteryPanel'
 
 function AdminPage() {
   const navigate = useNavigate()
@@ -37,6 +38,7 @@ function AdminPage() {
           items={[
             { key: 'employees', label: '👥 人員與報到', children: <EmployeeManagement /> },
             { key: 'exchange', label: '🎁 交換禮物', children: <GiftExchangePanel /> },
+            { key: 'lottery', label: '🎉 加碼抽獎', children: <LotteryPanel /> },
           ]}
         />
       </div>
