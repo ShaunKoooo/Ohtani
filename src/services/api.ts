@@ -55,6 +55,8 @@ export const employeeApi = {
     name: string
     department?: string
     hireDate?: string
+    gender?: 'M' | 'F'
+    tableNumber?: string
   }) => {
     const response = await api.post('/employees', employee)
     return response.data

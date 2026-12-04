@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Table, Button, Modal, Form, Input, message, Space, Upload, Card, DatePicker } from 'antd'
+import { Table, Button, Modal, Form, Input, message, Space, Upload, Card, DatePicker, Select, Tag } from 'antd'
 import { PlusOutlined, UploadOutlined, ReloadOutlined, WarningOutlined, DeleteOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { employeeApi, systemApi } from '../services/api'
 import type { Employee } from '../types'
@@ -74,6 +74,28 @@ function EmployeeManagement() {
     return false // 阻止自動上傳
   }
 
+  const handleToggleGift = (employee: Employee) => {
+    const next = !employee.hasGift
+    Modal.confirm({
+      title: next ? '補登交換禮物' : '取消交換禮物',
+      content: next
+        ? `確定讓 ${employee.name} 參加交換禮物？系統會配發下一個禮物編號。`
+        : `確定取消 ${employee.name} 的交換禮物（${employee.giftNumber} 號）？號碼不會回收。`,
+      okText: '確定',
+      cancelText: '取消',
+      okButtonProps: { danger: !next },
+      onOk: async () => {
+        try {
+          await employeeApi.setGift(employee.employeeId, next)
+          message.success('已更新')
+          loadEmployees()
+        } catch (error: any) {
+          message.error(error.response?.data?.error || '更新失敗（配對後無法修改）')
+        }
+      }
+    })
+  }
+
   const handleCheckinAll = () => {
     const uncheckedCount = employees.filter(e => !e.hasCheckedIn).length
     if (uncheckedCount === 0) {
@@ -105,7 +127,7 @@ function EmployeeManagement() {
       icon: <WarningOutlined style={{ color: '#faad14' }} />,
       content: (
         <div>
-          <p>這將會清除所有人員的報到狀態。</p>
+          <p>這將會清除所有人員的報到狀態、禮物編號與交換禮物配對。</p>
           <p style={{ marginTop: 12, color: '#52c41a', fontWeight: 'bold' }}>✓ 保留人員資料</p>
         </div>
       ),
@@ -171,11 +193,13 @@ function EmployeeManagement() {
       width: 120
     },
     {
-      title: '到職日期',
-      dataIndex: 'hireDate',
-      key: 'hireDate',
-      width: 120,
-      render: (date: string) => date || '-'
+      title: '性別',
+      dataIndex: 'gender',
+      key: 'gender',
+      width: 70,
+      filters: [{ text: '男', value: 'M' }, { text: '女', value: 'F' }],
+      onFilter: (value: any, record: Employee) => record.gender === value,
+      render: (gender: string | null) => gender === 'M' ? '男' : gender === 'F' ? '女' : '-'
     },
     {
       title: '桌號',
@@ -189,6 +213,8 @@ function EmployeeManagement() {
       dataIndex: 'hasCheckedIn',
       key: 'hasCheckedIn',
       width: 100,
+      filters: [{ text: '已報到', value: true }, { text: '未報到', value: false }],
+      onFilter: (value: any, record: Employee) => !!record.hasCheckedIn === value,
       render: (hasCheckedIn: boolean) => {
         return hasCheckedIn ? (
           <span style={{ color: '#52c41a', fontWeight: 'bold' }}>✓ 已報到</span>
@@ -198,19 +224,36 @@ function EmployeeManagement() {
       }
     },
     {
+      title: '交換禮物',
+      key: 'gift',
+      width: 140,
+      filters: [{ text: '有帶', value: true }, { text: '沒帶', value: false }],
+      onFilter: (value: any, record: Employee) => !!record.hasGift === value,
+      sorter: (a: Employee, b: Employee) => (a.giftNumber ?? 9999) - (b.giftNumber ?? 9999),
+      render: (_: unknown, record: Employee) => (
+        <Space size={4}>
+          {record.hasGift ? <Tag color="red">🎁 {record.giftNumber} 號</Tag> : <span style={{ color: '#999' }}>-</span>}
+          {record.hasCheckedIn && (
+            <Button size="small" type="link" onClick={() => handleToggleGift(record)}>
+              {record.hasGift ? '取消' : '補登'}
+            </Button>
+          )}
+        </Space>
+      )
+    },
+    {
+      title: '加碼獎',
+      key: 'prize',
+      width: 140,
+      render: (_: unknown, record: Employee) => record.prize ? <Tag color="gold">{record.prize.name}</Tag> : '-'
+    },
+    {
       title: '報到時間',
       dataIndex: 'checkedInAt',
       key: 'checkedInAt',
       width: 180,
       render: (date: string) => date ? new Date(date).toLocaleString('zh-TW') : '-'
     },
-    {
-      title: '建立時間',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      width: 180,
-      render: (date: string) => new Date(date).toLocaleString('zh-TW')
-    }
   ]
 
   return (
@@ -278,6 +321,19 @@ function EmployeeManagement() {
             {employees.filter(e => !e.hasCheckedIn).length}
           </span>
         </div>
+        <div>
+          <span style={{ color: '#666' }}>帶禮物：</span>
+          <span style={{ fontWeight: 'bold', fontSize: 16, color: '#cf1322' }}>
+            {employees.filter(e => e.hasGift).length}
+          </span>
+        </div>
+        <div>
+          <span style={{ color: '#666' }}>已報到 男／女：</span>
+          <span style={{ fontWeight: 'bold', fontSize: 16 }}>
+            {employees.filter(e => e.hasCheckedIn && e.gender === 'M').length}／
+            {employees.filter(e => e.hasCheckedIn && e.gender === 'F').length}
+          </span>
+        </div>
       </div>
 
       <Table
@@ -328,6 +384,24 @@ function EmployeeManagement() {
           </Form.Item>
 
           <Form.Item
+            name="gender"
+            label="性別"
+          >
+            <Select
+              allowClear
+              placeholder="選擇性別（選填）"
+              options={[{ value: 'M', label: '男' }, { value: 'F', label: '女' }]}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="tableNumber"
+            label="桌號"
+          >
+            <Input placeholder="例如：5（選填）" />
+          </Form.Item>
+
+          <Form.Item
             name="hireDate"
             label="到職日期"
           >
@@ -346,14 +420,15 @@ function EmployeeManagement() {
 
         <div>
           <pre style={{ background: 'white', padding: 12, borderRadius: 4, overflow: 'auto' }}>
-{`員編,姓名,部門名稱,桌號,參加
-E001,張三,資訊部,1,是，我會出席
-E002,李四,業務部,2,是，我會出席
-E003,王五,行銷部,3,是，我會出席`}
+{`員編,姓名,性別,部門名稱,桌號,參加
+E001,張三,男,資訊部,1,是，我會出席
+E002,李四,女,業務部,2,是，我會出席
+E003,王五,男,行銷部,3,是，我會出席`}
           </pre>
           <p style={{ margin: '8px 0 0', color: '#666', fontSize: 12 }}>
             • 欄位依標題列名稱對應，順序不拘；標題列之前的內容會自動跳過<br/>
-            • 必填欄位：「員編」、「姓名」；「部門名稱」、「桌號」、「到職日期」為選填<br/>
+            • 必填欄位：「員編」、「姓名」；「性別」（男／女）、「部門名稱」、「桌號」、「到職日期」為選填<br/>
+            • 員編不分大小寫，匯入時會統一轉成大寫<br/>
             • 若有「參加」欄位，只會匯入以「是」開頭的人；沒有此欄位則全部匯入
           </p>
         </div>
