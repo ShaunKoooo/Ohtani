@@ -10,6 +10,46 @@ const api = axios.create({
   }
 })
 
+// ========== 管理員登入 token ==========
+// 密碼只存在後端；登入後拿到有期限的 token，存在 sessionStorage（關分頁即失效）
+
+const TOKEN_KEY = 'ohtani_admin_token'
+export const AUTH_EXPIRED_EVENT = 'ohtani:auth-expired'
+
+export const adminAuth = {
+  getToken: () => sessionStorage.getItem(TOKEN_KEY),
+  setToken: (token: string) => sessionStorage.setItem(TOKEN_KEY, token),
+  clear: () => sessionStorage.removeItem(TOKEN_KEY),
+}
+
+api.interceptors.request.use((config) => {
+  const token = adminAuth.getToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // 登入請求本身的 401 是「密碼錯誤」，不是 token 過期
+    if (error.response?.status === 401 && !error.config?.url?.includes('/admin/login')) {
+      adminAuth.clear()
+      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
+    }
+    return Promise.reject(error)
+  }
+)
+
+export const adminApi = {
+  login: async (password: string) => {
+    const response = await api.post('/admin/login', { password })
+    adminAuth.setToken(response.data.token)
+    return response.data
+  },
+  verify: async () => (await api.get('/admin/verify')).data,
+  logout: () => adminAuth.clear(),
+}
+
 // ========== 人員管理 ==========
 
 export const employeeApi = {
