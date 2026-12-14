@@ -3,6 +3,8 @@ import { Card, Input, Button, Typography, Space, Tag, message, Alert } from 'ant
 import { UserOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { employeeApi, exchangeApi } from '../services/api'
 import MyStatus from '../components/MyStatus'
+import TurnstileWidget from '../components/TurnstileWidget'
+import { TURNSTILE_SITE_KEY } from '../utils/turnstile'
 import { THEME, STORAGE_KEY } from '../theme'
 
 const { Title, Text, Paragraph } = Typography
@@ -13,6 +15,7 @@ interface PendingEmployee {
   name: string
   employeeId: string
   tableNumber?: string | null
+  checkinTicket: string
 }
 
 const normalizeId = (id: string) => id.trim().toUpperCase()
@@ -26,6 +29,9 @@ function JoinPage() {
   const [pending, setPending] = useState<PendingEmployee | null>(null)
   const [hasGift, setHasGift] = useState<boolean | null>(null)
   const [giftOpen, setGiftOpen] = useState(true)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileReset, setTurnstileReset] = useState(0)
+  const needsTurnstile = !!TURNSTILE_SITE_KEY && !turnstileToken
 
   const finish = (id: string) => {
     localStorage.setItem(STORAGE_KEY, id)
@@ -40,9 +46,13 @@ function JoinPage() {
       message.warning('請輸入員工編號')
       return
     }
+    if (needsTurnstile) {
+      message.warning('請先完成人機驗證')
+      return
+    }
     setLoading(true)
     try {
-      const response = await employeeApi.getEmployee(id)
+      const response = await employeeApi.getEmployee(id, turnstileToken)
       if (!response.success) {
         message.error(response.error || '查詢失敗')
         return
@@ -63,12 +73,14 @@ function JoinPage() {
         setGiftOpen(true) // 查不到狀態時先讓他選，後端會再擋
       }
 
-      setPending(employee)
+      setPending({ ...employee, checkinTicket: response.checkinTicket })
       setHasGift(null)
       setStep('confirm')
     } catch (error: any) {
       message.error(error?.response?.data?.error || '查詢失敗，請稍後再試')
     } finally {
+      // 人機驗證 token 只能用一次，查完（不論成功失敗）都要換新的
+      setTurnstileReset((n) => n + 1)
       setLoading(false)
     }
   }
@@ -82,7 +94,7 @@ function JoinPage() {
     }
     setLoading(true)
     try {
-      const response = await employeeApi.checkin(pending.employeeId, giftOpen && hasGift === true)
+      const response = await employeeApi.checkin(pending.employeeId, giftOpen && hasGift === true, pending.checkinTicket)
       if (!response.success) {
         message.error(response.error || '報到失敗')
         return
@@ -95,6 +107,12 @@ function JoinPage() {
       finish(response.employee.employeeId)
     } catch (error: any) {
       message.error(error?.response?.data?.error || '報到失敗，請稍後再試')
+      // 報到票過期：回到輸入員工編號重新驗證
+      if (error?.response?.status === 403) {
+        setPending(null)
+        setTurnstileToken(null)
+        setStep('input')
+      }
     } finally {
       setLoading(false)
     }
@@ -105,6 +123,7 @@ function JoinPage() {
     setMyId(null)
     setPending(null)
     setEmployeeId('')
+    setTurnstileToken(null)
     setStep('input')
   }, [])
 
@@ -191,7 +210,9 @@ function JoinPage() {
               style={{ marginBottom: 16, fontSize: 18 }}
             />
 
-            <Button size="large" block onClick={handleQuery} loading={loading} style={primaryButtonStyle}>
+            <TurnstileWidget onToken={setTurnstileToken} resetSignal={turnstileReset} />
+
+            <Button size="large" block onClick={handleQuery} loading={loading} disabled={needsTurnstile} style={needsTurnstile ? { height: 50, fontSize: 18 } : primaryButtonStyle}>
               下一步
             </Button>
           </div>

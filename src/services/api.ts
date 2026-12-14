@@ -54,14 +54,17 @@ export const adminApi = {
 
 export const employeeApi = {
   // 查詢單一人員資訊（不執行報到）
-  getEmployee: async (employeeId: string) => {
-    const response = await api.get(`/employees/${employeeId}`)
+  // turnstileToken：報到頁的人機驗證 token（一次性）；回傳的 checkinTicket 報到時要帶回去
+  getEmployee: async (employeeId: string, turnstileToken?: string | null) => {
+    const response = await api.get(`/employees/${employeeId}`, {
+      headers: turnstileToken ? { 'X-Turnstile-Token': turnstileToken } : undefined,
+    })
     return response.data
   },
 
-  // 報到（hasGift：是否有帶交換禮物）
-  checkin: async (employeeId: string, hasGift: boolean) => {
-    const response = await api.post('/checkin', { employeeId, hasGift })
+  // 報到（hasGift：是否有帶交換禮物；ticket：查詢時拿到的 checkinTicket）
+  checkin: async (employeeId: string, hasGift: boolean, ticket: string) => {
+    const response = await api.post('/checkin', { employeeId, hasGift, ticket })
     return response.data
   },
 
