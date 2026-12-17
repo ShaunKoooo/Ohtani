@@ -4,6 +4,7 @@ import { employeeApi } from '../services/api'
 import type { MeResponse } from '../types'
 import { THEME } from '../theme'
 import { isNamedTable } from '../utils'
+import SeatMap from './SeatMap'
 
 const { Title, Text } = Typography
 
@@ -119,6 +120,8 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
           <Text style={{ color: '#ad6800', fontWeight: 'bold' }}>尚未安排桌號，請洽現場工作人員</Text>
         </div>
       )}
+
+      <SeatMap tableNumber={employee.tableNumber} />
 
       {/* 加碼抽獎中獎 */}
       {prize && (
