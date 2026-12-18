@@ -56,8 +56,8 @@ const PIECES: Piece[] = [
   rect('10B', 'four', 228, 571, 125, 65),
   rect('10A', 'four', 228, 648, 125, 66),
   rect('09', 'four', 228, 727, 125, 71),
-  rect('06', 'two', 388, 661, 109, 70), rect('06', 'two', 388, 731, 109, 71),
-  rect('05', 'two', 388, 814, 109, 66), rect('05', 'two', 388, 880, 109, 68),
+  rect('06', 'two', 388, 661, 109, 72), rect('06', 'two', 388, 733, 109, 72), rect('06', 'two', 388, 805, 109, 72),
+  rect('05', 'two', 388, 884, 109, 66),
   rect('02', 'two', 388, 962, 109, 66), rect('02', 'two', 388, 1028, 109, 68),
   rect('16', 'four', 55, 873, 97, 93),
   rect('15', 'four', 55, 988, 97, 94),
@@ -112,6 +112,27 @@ function MapSvg({ highlight, width }: { highlight: string | null; width?: number
       <text x={1260} y={300} fontSize={76} fontWeight={800} fill="#222" textAnchor="middle">B區</text>
       <text x={612} y={862} fontSize={76} fontWeight={800} fill="#222" textAnchor="middle">A區</text>
 
+      {/* 圖例 */}
+      <rect x={1078} y={680} width={492} height={462} rx={36} fill="white" stroke="#222" strokeWidth={6} />
+      {LEGEND.map(({ kind, label }, i) => {
+        const y = 712 + i * 98
+        return (
+          <g key={kind}>
+            {kind === 'five' ? (
+              <ellipse cx={1205} cy={y + 46} rx={50} ry={46} fill={COLORS[kind]} stroke="#222" strokeWidth={4} />
+            ) : (
+              <rect x={1155} y={y + 14} width={100} height={64} rx={4} fill={COLORS[kind]} stroke="#222" strokeWidth={4} />
+            )}
+            <text x={1300} y={y + 66} fontSize={58} fontWeight={800} fill="#222">{label}</text>
+          </g>
+        )
+      })}
+
+      {/* 報到處標示 */}
+      <path d="M548 668 H724 Q734 668 734 678 V744 Q734 754 724 754 H558 Q548 754 548 744 V732 L514 738 L548 712 V678 Q548 668 558 668 Z"
+        fill="#FFF8F0" stroke="#2B3A67" strokeWidth={5} strokeLinejoin="round" />
+      <text x={641} y={725} fontSize={40} fontWeight={800} fill="#222" textAnchor="middle">報到處</text>
+
       {PIECES.map((p, i) => {
         const mine = hasMine && normalizeTable(p.table) === highlight
         const dim = hasMine && !mine
@@ -155,22 +176,6 @@ function MapSvg({ highlight, width }: { highlight: string | null; width?: number
   )
 }
 
-function Legend() {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '4px 14px', marginTop: 8 }}>
-      {LEGEND.map(({ kind, label }) => (
-        <span key={kind} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: THEME.muted }}>
-          <span style={{
-            width: 14, height: 10, background: COLORS[kind], border: '1px solid #333',
-            borderRadius: kind === 'five' ? '50%' : 2,
-          }} />
-          {label}
-        </span>
-      ))}
-    </div>
-  )
-}
-
 interface Props {
   tableNumber?: string | null
 }
@@ -210,7 +215,6 @@ function SeatMap({ tableNumber }: Props) {
           <ExpandOutlined /> 點擊放大
         </span>
       </div>
-      <Legend />
 
       <Modal
         open={open}
@@ -227,7 +231,6 @@ function SeatMap({ tableNumber }: Props) {
             <MapSvg highlight={highlight} width={900} />
           </div>
         </div>
-        <Legend />
         {highlight && (
           <Text style={{ display: 'block', textAlign: 'center', marginTop: 8, color: THEME.primary, fontWeight: 'bold' }}>
             紅框閃爍的就是你的桌子
