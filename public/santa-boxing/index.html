@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>暴打怪人</title>
+<meta name="claude:search" content="A one-on-one cartoon boxing game in Traditional Chinese, seen from behind Santa Claus. Read the wind-up of a challenger in a black cap and orange number 19 vest, dodge or block his punches and his green dodgeball throw, then counter with left, right and heavy punches before the 60 second round ends. Three difficulty levels and exaggerated funny hit reactions. Taps and swipes on a phone, keys on a computer. Dark spotlit arena, leather gloves, detailed cloth and hair, sweat spray and no blood. Also: Punch-Out style timing game, Christmas game, three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0b1c4a;--paper:#fffaf0;--red:#d5202a;--org:#f57f17;--gold:#ffc531}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#080d20;color:var(--ink);font:16px/1.45 Huninn,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,#04071499 100%)}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px var(--red);opacity:0}
+#hud{position:fixed;inset:0 0 auto;padding:10px 16px 12px;background:linear-gradient(#0a1330 78px,transparent 78px);pointer-events:none;color:var(--paper)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:10px;align-items:start}
+.row>div:last-child{text-align:right}
+#time{font-size:42px;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:18px;border-radius:9px;background:#0b1c4a;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:9px;transform-origin:left;background:var(--red)}
+.r i{transform-origin:right;background:var(--org)}
+.st{height:8px}.st i{background:var(--gold)}
+.btns{display:flex;gap:6px;justify-content:flex-end;margin-top:16px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill{pointer-events:auto;min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--paper);color:var(--ink);white-space:nowrap}
+#msg{position:fixed;inset:27% 16px auto;text-align:center;font-size:clamp(34px,11vw,64px);line-height:1.05;color:var(--paper);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#panel{position:fixed;inset:auto 0 0;background:var(--paper);padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#panel>div{max-width:560px;margin:auto}
+h1{font-weight:400;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 6px}#panel p{margin:0 0 10px}
+table{border-collapse:collapse;margin:0 0 14px;width:100%}td{padding:3px 0;border-top:1px solid #0b1c4a22}tr:first-child td{border:0}td:not(:first-child){padding-left:10px}
+fieldset{border:0;margin:0 0 14px;padding:0;display:flex;gap:8px;align-items:center}legend{float:left;padding:0 6px 0 0}fieldset input{position:absolute;opacity:0;width:1px;height:1px}fieldset label{flex:1;min-height:46px;display:grid;place-items:center;border-radius:23px;border:2px solid var(--ink);cursor:pointer}fieldset input:checked+label{background:var(--ink);color:var(--paper)}fieldset input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+#go{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--red);color:#fff;font-size:20px}
+#fps{position:fixed;left:16px;bottom:8px;font-size:13px;color:var(--paper);text-shadow:0 0 4px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+@media(max-height:560px){table{display:none}#panel{padding-block:12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="拳擊擂台"></canvas><div id="vig"></div><div id="hurt"></div>
+<div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>怪人<div class="bar r"><i id="ohp"></i></div></div></div>
+<div class="btns"><button class="pill" id="snd" aria-pressed="true">音效開</button><button class="pill" id="pause">暫停</button></div></div>
+<div id="msg" aria-live="polite"></div><div id="fps"></div>
+<div id="panel"><div><h1 id="h">暴打怪人</h1><p id="say">看懂他的預備動作，閃開之後就是你的機會。</p>
+<table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了躲避球）</td><td>S</td></tr></table>
+<fieldset id="lv"><legend>難度</legend><input type="radio" name="lv" id="lv-easy"><label for="lv-easy">簡單</label><input type="radio" name="lv" id="lv-normal"><label for="lv-normal">中等</label><input type="radio" name="lv" id="lv-hard"><label for="lv-hard">困難</label></fieldset>
+<button id="go" disabled>載入中…</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('say').textContent = ('3D 函式庫載入失敗，請檢查網路後重新整理。'); throw new Error('three.js missing'); }
+const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 距離函數：用來塑形狗和食物 ---------- */
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4; };
+const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => {
+  x -= cx; y -= cy; z -= cz;
+  const a = Math.hypot(x / rx, y / ry, z / rz), b = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
+  return b < 1e-6 ? -Math.min(rx, ry, rz) : a * (a - 1) / b;
+};
+const cap = (x, y, z, a, b, r0, r1 = r0) => {
+  const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2];
+  const h = clamp(((x - a[0]) * bx + (y - a[1]) * by + (z - a[2]) * bz) / (bx * bx + by * by + bz * bz));
+  return Math.hypot(x - a[0] - bx * h, y - a[1] - by * h, z - a[2] - bz * h) - (r0 + (r1 - r0) * h);
+};
+
+/* Surface nets：距離函數 -> 平滑網格。paint(x,y,z,n) 回傳 [顏色, 毛長 0..1] */
+function sculpt(f, lo, hi, h, paint) {
+  const N = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), [nx, ny, nz] = N;
+  const id = (x, y, z) => x + nx * (y + ny * z), g = new Float32Array(nx * ny * nz);
+  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
+    g[id(x, y, z)] = f(lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
+  const cell = new Int32Array(g.length).fill(-1), pos = [], nor = [], col = [], fur = [], idx = [];
+  const E = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  const v = new Array(8);
+  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+    let m = 0;
+    for (let i = 0; i < 8; i++) { v[i] = g[id(x + (i & 1), y + (i >> 1 & 1), z + (i >> 2))]; if (v[i] < 0) m++; }
+    if (!m || m === 8) continue;
+    let px = 0, py = 0, pz = 0, n = 0;
+    for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) {
+      const t = v[a] / (v[a] - v[b]);
+      px += (a & 1) + t * ((b & 1) - (a & 1));
+      py += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1));
+      pz += (a >> 2) + t * ((b >> 2) - (a >> 2)); n++;
+    }
+    const X = lo[0] + (x + px / n) * h, Y = lo[1] + (y + py / n) * h, Z = lo[2] + (z + pz / n) * h, e = .012;
+    const nn = V(f(X + e, Y, Z) - f(X - e, Y, Z), f(X, Y + e, Z) - f(X, Y - e, Z), f(X, Y, Z + e) - f(X, Y, Z - e)).normalize();
+    cell[id(x, y, z)] = pos.length / 3;
+    pos.push(X, Y, Z); nor.push(nn.x, nn.y, nn.z);
+    const [c, l] = paint(X, Y, Z, nn); col.push(c.r, c.g, c.b); fur.push(l);
+  }
+  const quad = (a, b, c, d, flip) => flip ? idx.push(a, c, b, a, d, c) : idx.push(a, b, c, a, c, d);
+  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+    const s = g[id(x, y, z)] < 0, k = (a, b, c) => cell[id(x - a, y - b, z - c)];
+    if (s !== g[id(x + 1, y, z)] < 0) quad(k(0,1,1), k(0,0,1), k(0,0,0), k(0,1,0), !s);
+    if (s !== g[id(x, y + 1, z)] < 0) quad(k(1,0,1), k(1,0,0), k(0,0,0), k(0,0,1), !s);
+    if (s !== g[id(x, y, z + 1)] < 0) quad(k(1,1,0), k(0,1,0), k(0,0,0), k(1,0,0), !s);
+  }
+  const G = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n);
+  G.setAttribute('position', F(pos, 3)); G.setAttribute('normal', F(nor, 3));
+  G.setAttribute('color', F(col, 3)); G.setAttribute('fur', F(fur, 1)); G.setIndex(idx);
+  return G;
+}
+function morphs(G, list) {
+  const p = G.attributes.position; G.morphTargetsRelative = true;
+  G.morphAttributes.position = list.map(fn => {
+    const a = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) a.set(fn(p.getX(i), p.getY(i), p.getZ(i)), i * 3);
+    return new T.BufferAttribute(a, 3);
+  });
+}
+
+/* ---------- 場景 ---------- */
+const cv = $('c'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const S = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .1, 80); S.background = C('#080d20'); S.fog = new T.Fog('#080d20', 9, 24);
+const sun = new T.DirectionalLight(0xfff0dc, 2.9), rim = new T.DirectionalLight(0x7fb0ff, 2.2), fill = new T.DirectionalLight(0xffc890, .55); sun.position.set(-3, 9, 4); rim.position.set(4, 5, -7); fill.position.set(2, 3, 8);
+sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; sun.shadow.radius = 4; Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
+S.add(new T.HemisphereLight(0xdfe8ff, 0x8a7460, .35), sun, rim, fill);
+const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .6, ...o });
+const add = (p, g, m, x = 0, y = 0, z = 0, shadow = true) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = shadow; p.add(o); return o; };
+{ // 反射環境：頭頂燈箱加上暗色場館，讓皮革、金屬和皮膚有真實的反光
+  const e = new T.Scene(); e.background = C('#0a1026'); const box = (x, y, z, w, h, d, c, k) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: C(c).multiplyScalar(k) })); m.position.set(x, y, z); e.add(m); };
+  box(0, 6, 0, 5, .1, 5, '#fff4e2', 3); box(-7, 3, 2, .1, 3, 5, '#ffe0b8', 1.4); box(7, 3, -2, .1, 3, 5, '#86b4ff', 2); box(0, 3, 9, 7, 2, .1, '#ffffff', .6); box(0, -2, 0, 9, .1, 9, '#8a7a62', .3);
+  const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(e, .03).texture; pm.dispose(); }
+const label = (w, h, f) => { const k = document.createElement('canvas'); k.width = w; k.height = h; f(k.getContext('2d'), w, h); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const WHITE0 = C('#ffffff');
+const crowd = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), std('#6d7288', { roughness: .95 }), 320), seats = [];
+{
+  const RZ = 3.6, mat = label(1024, 1024, (g, w) => { g.fillStyle = '#b9ae99'; g.fillRect(0, 0, w, w); g.strokeStyle = '#d5202a'; g.lineWidth = 18; g.strokeRect(70, 70, w - 140, w - 140); g.beginPath(); g.arc(w / 2, w / 2, 210, 0, 7); g.stroke(); g.fillStyle = '#d5202a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 62 : 155; g.lineTo(w / 2 + Math.cos(a) * q, w / 2 + Math.sin(a) * q); } g.fill(); for (let i = 0; i < 420; i++) { g.strokeStyle = `rgba(${Math.random() < .5 ? '60,48,36' : '255,250,240'},${rnd(.03, .13)})`; g.lineWidth = rnd(1, 7); g.beginPath(); const x = rnd(0, w), y = rnd(0, w), a = rnd(0, 6.3), q = rnd(8, 60); g.moveTo(x, y); g.quadraticCurveTo(x + q * .5, y + rnd(-14, 14), x + Math.cos(a) * q, y + Math.sin(a) * q); g.stroke(); } const im = g.getImageData(0, 0, w, w); for (let i = 0; i < im.data.length; i += 4) { const p = i / 4, n = rnd(-9, 9) + ((p % w) % 3 === 0 ? -6 : 0) + ((p / w | 0) % 3 === 0 ? -6 : 0); im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; } g.putImageData(im, 0, 0); });
+  const f = add(S, new T.PlaneGeometry(RZ * 2, RZ * 2), std('#fff', { map: mat, roughness: .85 }), 0, .001); f.rotation.x = -Math.PI / 2; f.castShadow = false; add(S, new T.BoxGeometry(RZ * 2, 1, RZ * 2), std('#0c1c4c', { roughness: .4 }), 0, -.501, 0);
+  for (const [x, z, c] of [[-1, -1, '#d5202a'], [1, -1, '#f57f17'], [-1, 1, '#fffaf0'], [1, 1, '#fffaf0']]) { add(S, new T.CylinderGeometry(.1, .1, 1.9, 16), std('#e9edf5', { metalness: .4, roughness: .3 }), x * RZ * .95, .95, z * RZ * .95); add(S, new T.BoxGeometry(.3, 1.3, .3), std(c), x * RZ * .9, 1, z * RZ * .9); }
+  ['#d5202a', '#fffaf0', '#d5202a'].forEach((c, i) => { const m = std(c), y = .6 + i * .5; for (const s of [-1, 1]) { const a = add(S, new T.CylinderGeometry(.035, .035, RZ * 1.8, 8), m, s * RZ * .93, y, 0); a.rotation.x = Math.PI / 2; } const b = add(S, new T.CylinderGeometry(.035, .035, RZ * 1.8, 8), m, 0, y, -RZ * .93); b.rotation.z = Math.PI / 2; });
+  // 藍色看台與觀眾
+  const st = std('#17327c', { roughness: .8 }); for (let r = 0; r < 6; r++) add(S, new T.BoxGeometry(40, .9, 1.7), st, 0, -.7 + r * .75, -6.5 - r * 1.7, false);
+  const pal = ['#d5202a', '#f57f17', '#fffaf0', '#ffc531', '#2d8b52', '#8fb4ff'], skin = ['#f3c19a', '#d99c6c', '#a86b42', '#ffd9b8']; let n = 0;
+  for (let r = 0; r < 6; r++) for (let i = 0; i < 26; i++) { const x = (i - 12.5) * .92 + rnd(-.15, .15) + (r % 2) * .4, y = .05 + r * .75, z = -6.3 - r * 1.7, p = rnd(0, 6.3); if (n > 317) break; seats.push([x, y, z, .36, .42, p]); crowd.setColorAt(n++, C(pal[Math.random() * 6 | 0])); seats.push([x, y + .55, z, .23, .25, p]); crowd.setColorAt(n++, C(skin[Math.random() * 4 | 0])); }
+  crowd.count = n; crowd.frustumCulled = false; S.add(crowd);
+  const glow = label(8, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#fff'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, w, h); }); for (const [x, z, c] of [[-3.4, -3.6, '#cfe0ff'], [3.4, -3.6, '#ffe2b8'], [-1.2, -4.6, '#ffe2b8'], [1.2, -4.6, '#cfe0ff']]) { const m = new T.Mesh(new T.CylinderGeometry(.16, 1.7, 7.4, 32, 1, true), new T.MeshBasicMaterial({ map: glow, color: c, transparent: true, opacity: .13, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); m.position.set(x, 4, z); m.rotation.z = x * .06; S.add(m); add(S, new T.CylinderGeometry(.2, .26, .3, 20), new T.MeshBasicMaterial({ color: '#fffaf0', fog: false }), x * 1.06, 7.7, z, false); }
+  const bulbs = ['#ffc531', '#ff5a4d', '#fffaf0', '#5fe08a']; for (let i = 0; i < 30; i++) add(S, new T.SphereGeometry(.13, 10, 8), new T.MeshBasicMaterial({ color: bulbs[i % 4] }), (i - 14.5) * .8, 6.6 - Math.abs(Math.sin(i * .63)) * .8, -7.5, false);
+}
+const wrinkle = label(256, 256, (g, w) => { g.fillStyle = '#888'; g.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '40,40,40' : '215,215,215'},.16)`; g.beginPath(); g.arc(rnd(0, w), rnd(0, w), rnd(1, 4), 0, 7); g.fill(); } g.lineCap = 'round'; for (let i = 0; i < 34; i++) { g.strokeStyle = 'rgba(25,25,25,.4)'; g.lineWidth = rnd(1, 3); g.beginPath(); const x = rnd(0, w), y = rnd(0, w); g.moveTo(x, y); g.quadraticCurveTo(x + rnd(-20, 20), y + rnd(-10, 10), x + rnd(-36, 36), y + rnd(-14, 14)); g.stroke(); } }); wrinkle.colorSpace = T.NoColorSpace; wrinkle.wrapS = wrinkle.wrapT = T.RepeatWrapping; wrinkle.repeat.set(2, 2);
+const gloveG = sculpt((x, y, z) => { let d = ell(x, y, z, 0, 0, .01, .25, .29, .25); d = smin(d, ell(x, y, z, 0, -.08, .07, .24, .2, .22), .08); d = smin(d, cap(x, y, z, [0, .12, 0], [0, .3, 0], .17, .165), .1); return smin(d, cap(x, y, z, [-.17, .13, .09], [-.22, -.05, .15], .085, .075), .035); }, [-.42, -.4, -.36], [.36, .55, .42], .028, () => [WHITE0, 0]);
+{ const p = gloveG.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) uv.set([Math.atan2(p.getX(i), p.getZ(i)) / 3.14, p.getY(i) * 1.8], i * 2); gloveG.setAttribute('uv', new T.BufferAttribute(uv, 2)); }
+function glove(el, color, s) { // 皮革手套：預備出拳時會變紅
+  const g = new T.Group(), m = new T.MeshPhysicalMaterial({ color, roughness: .42, clearcoat: .55, clearcoatRoughness: .28, bumpMap: wrinkle, bumpScale: 1.6 }); g.position.y = -.68; g.scale.x = s; const o = new T.Group(); el.add(o); o.add(g); add(g, gloveG, m); const w = std('#ece6da', { roughness: .75, bumpMap: wrinkle, bumpScale: 1 }); add(g, new T.CylinderGeometry(.185, .2, .17, 28), w, 0, .37, 0); add(g, new T.TorusGeometry(.187, .012, 8, 32), std('#c8bfae'), 0, .44, 0).rotation.x = Math.PI / 2; add(g, new T.TorusGeometry(.2, .012, 8, 32), std('#c8bfae'), 0, .3, 0).rotation.x = Math.PI / 2; el.userData.m = m; el.userData.g = o;
+}
+
+/* ---------- 毛：同一個網格向外疊很多層，每層只留下毛尖 ---------- */
+// 底層材質：皮膚有毛孔和油光，布料有織紋
+const surface = std('#fff', { vertexColors: true, roughness: .9 });
+surface.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fur; varying vec3 vO; varying float vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vK=fur;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vO; varying float vK;
+    float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+    float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+    float cloth=smoothstep(.03,.09,vK), n1=ns(vO*9.), n2=ns(vO*46.);
+    diffuseColor.rgb*=mix(vec3(.93+.1*n1,.88+.16*n1,.87+.17*n1),vec3(.84+.3*n2),cloth);`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.4+.22*n1,.96,cloth);')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    { float h=mix(n2*.0035,n2*.006+.0025*sin(vO.x*150.)*sin(vO.y*150.),cloth); vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2); normal=normalize(abs(dt)*normal-g*mix(.28,.6,cloth)); }`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(.34,.09,.05)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5)*(1.-cloth);`);
+};
+const HI = 11, furMeshes = [], fu = { wind: { value: 0 } };
+function furry(G, len, parent, fq = 52) {
+  const base = add(parent, G, surface);
+  const mat = std('#fff', { vertexColors: true, roughness: .95 }), shells = { value: HI };
+  mat.onBeforeCompile = s => {
+    s.uniforms.uN = shells; s.uniforms.uQ = { value: fq }; s.uniforms.uL = { value: len }; s.uniforms.uW = fu.wind;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute float fur; uniform float uN,uL,uW;  varying vec3 vB; varying float vH,vF;`)
+      .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+      vB=position; vH=(float(gl_InstanceID)+1.)/uN; vF=fur;
+      transformed+=normalize(objectNormal)*vH*uL*fur+vec3(sin(uW+position.y*3.)*.12,-.42,.05)*vH*vH*uL*fur;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uQ; varying vec3 vB; varying float vH,vF;
+      vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 q=vB*uQ+200.; vec3 i=floor(q); vec3 r=h3(i); float d=length(fract(q)-(.3+.4*r));
+        if(vF<.04||d>.62*(1.-vH*(.55+.45*r.x))) discard;
+        diffuseColor.rgb*=mix(.7,1.12,vH)*(.9+.2*r.y); }`);
+  };
+  const sh = new T.InstancedMesh(G, mat, HI), I = new T.Matrix4();
+  for (let i = 0; i < HI; i++) sh.setMatrixAt(i, I);
+  sh.frustumCulled = false; sh.receiveShadow = true; parent.add(sh);
+  if (base.morphTargetInfluences) sh.morphTargetInfluences = base.morphTargetInfluences;
+  furMeshes.push({ sh, shells });
+  return base;
+}
+
+/* ---------- 聖誕老人 ---------- */
+const SKIN = C('#f3b48c'), ROSY = C('#e8836b'), RED = C('#c9141c'), WHITE = C('#fffaf0'), BLACK = C('#1b1614'), DARK = C('#54161a'), GOLD = std('#ffc531', { roughness: .25, metalness: .65 }), mixc = (a, b, t) => a.clone().lerp(b, clamp(t));
+const dog = new T.Group(); dog.position.y = 3.3; dog.rotation.order = 'YXZ'; dog.rotation.y = .22; S.add(dog); // 角色根節點
+const sitB = new T.Group(), standB = new T.Group(), RM = [], ears = [], tail = new T.Group(), collar = new T.Group(); dog.add(collar);
+const leanW = y => smooth(-2.9, -.9, y);
+
+// 外套
+const coatG = sculpt((x, y, z) => {
+  let d = ell(x, y, z, 0, -1.85, .06, .98, .88, .86);
+  d = smin(d, ell(x, y, z, 0, -1.2, -.06, .78, .5, .55), .4);
+  d = smin(d, ell(x, y, z, 0, -2.4, 0, .9, .5, .78), .2);
+  return Math.max(d, -2.66 - y);
+}, [-1.25, -2.85, -1.15], [1.25, -.5, 1.2], .04, (x, y, z) => {
+  if (y > -2.12 && y < -1.9) return [BLACK, 0];
+  return y < -2.45 || (Math.abs(x) < .12 && z > 0) ? [WHITE, 1] : [RED, .28];
+});
+morphs(coatG, [(x, y) => [leanW(y), 0, 0], (x, y) => [0, leanW(y), 0], (x, y) => [0, 0, leanW(y)],
+  (x, y, z) => { const w = Math.exp(-((y + 1.85) ** 2) * 2.2); return [x * w * .04, 0, z * w * .06]; }]);
+const BM = furry(coatG, .12, dog).morphTargetInfluences;
+const buckle = new T.Group(); dog.add(buckle);
+for (const [w, h, x, y] of [[.42, .07, 0, .13], [.42, .07, 0, -.13], [.07, .33, -.175, 0], [.07, .33, .175, 0], [.2, .05, .08, 0]]) add(buckle, new T.BoxGeometry(w, h, .07), GOLD, x, y - 2.01, .93);
+
+// 手臂
+const armG = sculpt((x, y, z) => cap(x, y, z, [0, .02, 0], [0, -.5, 0], .27, .21), [-.4, -.85, -.4], [.4, .4, .4], .06, () => [RED, .28]);
+const foreG = sculpt((x, y, z) => smin(cap(x, y, z, [0, 0, 0], [0, -.32, 0], .21, .2), Math.max(Math.hypot(x, z) - .25, Math.abs(y + .38) - .07) - .04, .04), [-.4, -.6, -.4], [.4, .3, .4], .05, (x, y) => y < -.28 ? [WHITE, 1] : [RED, .28]);
+const arms = [-1, 1].map(s => {
+  const sh = new T.Group(), el = new T.Group(); sh.rotation.order = 'ZXY'; el.position.y = -.5; sh.add(el); dog.add(sh);
+  furry(armG, .1, sh); furry(foreG, .1, el); glove(el, '#2d9a4a', s); return { sh, el, s };
+});
+// 腿
+const thighG = sculpt((x, y, z) => cap(x, y, z, [0, .1, 0], [0, -.4, 0], .33, .26), [-.45, -.8, -.45], [.45, .6, .45], .07, () => [RED, .28]);
+const bootG = sculpt((x, y, z) => Math.max(smin(cap(x, y, z, [0, 0, 0], [0, -.4, 0], .25, .23), ell(x, y, z, 0, -.42, .16, .26, .2, .4), .1), -.54 - y), [-.4, -.7, -.45], [.4, .35, .7], .055, (x, y) => y > -.1 ? [WHITE, 1] : [BLACK, 0]);
+const legs = [[-1, 0], [1, Math.PI]].map(([s, trot]) => {
+  const hip = new T.Group(), knee = new T.Group(); hip.position.set(s * .4, -2.35, 0); knee.position.y = -.41; hip.add(knee); dog.add(hip);
+  furry(thighG, .08, hip); furry(bootG, .1, knee); return { hip, knee, trot, gallop: trot };
+});
+
+// 頭
+const head = new T.Group(); head.rotation.order = 'YXZ'; dog.add(head);
+const eyeAt = [.29, .13, .74], gap = (x, y, z) => ell(x, y, z, 0, -.42, .8, .27, .17, .34);
+const headG = sculpt((x, y, z) => {
+  const X = Math.abs(x);
+  let d = ell(x, y, z, 0, 0, 0, .86, .88, .82);
+  d = smin(d, ell(X, y, z, .36, -.16, .52, .3, .26, .28), .16);
+  d = smin(d, ell(X, y, z, .88, -.02, .06, .11, .19, .13), .06);
+  return Math.max(d, -gap(x, y, z));
+}, [-1.2, -1.1, -1.1], [1.2, 1.1, 1.15], .038, (x, y, z) => {
+  const X = Math.abs(x); if (gap(x, y, z) < .03) return [DARK, 0];
+  const hair = (z < .1 && X < .88 && y < .6) || (X > .66 && X < .84 && z < .34 && y < .1);
+  return hair ? [WHITE, 1] : [mixc(SKIN, ROSY, smooth(.3, .05, Math.hypot(X - .46, y + .12, z - .72)) * .75), 0];
+});
+const puff = s => (x, y, z) => { const w = Math.exp(-((x * s - .5) ** 2 + (y + .22) ** 2 + (z - .6) ** 2) * 11); return [s * w * .17, w * .02, w * .1]; };
+morphs(headG, [puff(1), puff(-1)]);
+const HM = furry(headG, .17, head).morphTargetInfluences;
+// 八字鬍、眉毛
+furry(sculpt((x, y, z) => { const X = Math.abs(x); return smin(cap(X, y, z, [.06, -.24, .93], [.3, -.3, .86], .1, .1), cap(X, y, z, [.3, -.3, .86], [.52, -.24, .68], .1, .05), .06); }, [-.75, -.55, .4], [.75, 0, 1.2], .045, () => [WHITE, 1]), .1, head);
+furry(sculpt((x, y, z) => cap(Math.abs(x), y, z, [.17, .37, .8], [.42, .38, .66], .055, .045), [-.6, .2, .4], [.6, .55, 1], .04, () => [WHITE, 1]), .09, head);
+add(head, new T.SphereGeometry(.155, 28, 22), std('#ea8f74', { roughness: .5 }), 0, -.07, .93).scale.set(1, .88, .9);
+// 眼鏡
+for (const s of [-1, 1]) { add(head, new T.TorusGeometry(.2, .018, 10, 40), GOLD, s * .28, .1, .9).rotation.y = s * .22; const A = V(s * .47, .12, .86), B = V(s * .9, .08, .12), arm = add(head, new T.CylinderGeometry(.013, .013, A.distanceTo(B), 8), GOLD); arm.position.lerpVectors(A, B, .5); arm.quaternion.setFromUnitVectors(V(0, 1, 0), B.sub(A).normalize()); }
+{ const b = add(head, new T.CylinderGeometry(.015, .015, .15, 8), GOLD, 0, .12, .93); b.rotation.z = Math.PI / 2; }
+// 帽子
+furry(sculpt((x, y, z) => { const Y = y - .53 - z * -.1; return Math.hypot(Math.hypot(x / 1.02, z) - .8, Y) - .13; }, [-1.15, .2, -1.15], [1.15, .85, 1.15], .055, () => [WHITE, 1]), .13, head);
+furry(sculpt((x, y, z) => Math.max(ell(x, y, z, 0, .55, -.04, .8, .6, .78), .5 - y), [-1, .4, -1], [1, 1.35, 1], .06, () => [RED, .3]), .08, head);
+const hatTop = new T.Group(); hatTop.position.set(0, .92, -.08); head.add(hatTop);
+const tip = [[0, -.05, 0], [.12, .3, -.05], [.42, .48, -.08], [.78, .36, -.06], [.98, .04, 0]];
+furry(sculpt((x, y, z) => { let d = 9; for (let i = 0; i < 4; i++) d = smin(d, cap(x, y, z, tip[i], tip[i + 1], [.46, .35, .25, .16][i], [.35, .25, .16, .09][i]), .1); return d; }, [-.7, -.65, -.7], [1.25, .95, .6], .06, () => [RED, .3]), .08, hatTop);
+furry(sculpt((x, y, z) => Math.hypot(x - 1, y + .1, z) - .17, [.7, -.4, -.3], [1.3, .2, .3], .05, () => [WHITE, 1]), .13, hatTop);
+const hatS = { a: 0, v: 0, b: 0, w: 0, py: 0, px: 0 };
+
+// 下巴＋大鬍子（跟著嘴一起動）
+const JY = -.2, jaw = new T.Group(); jaw.position.set(0, JY, .1); head.add(jaw);
+furry(sculpt((x, y, z) => {
+  const X = Math.abs(x);
+  let d = ell(x, y, z, 0, -.72, .48, .66, .36, .42);
+  d = smin(d, ell(x, y, z, 0, -1.02, .5, .42, .42, .32), .2);
+  d = smin(d, cap(X, y, z, [.74, -.12, .2], [.6, -.6, .4], .12, .22), .16);
+  return Math.max(d, -ell(x, y, z, 0, -.34, .8, .27, .13, .45));
+}, [-1.1, -1.65, -.1], [1.1, .15, 1.15], .055, (x, y, z) => ell(x, y, z, 0, -.34, .8, .27, .13, .45) < .03 ? [DARK, 0] : [WHITE, .45 + .55 * smooth(-.45, -.7, y)]).translate(0, -JY, -.1), .2, jaw);
+const lip = add(jaw, new T.TorusGeometry(.2, .045, 10, 28, Math.PI), std('#d9685c', { roughness: .4 }), 0, -.2, .74); lip.rotation.set(-1.35, 0, Math.PI); lip.scale.y = .55;
+const tongue = add(jaw, new T.SphereGeometry(1, 28, 18), std('#ee7b7f', { roughness: .3 }), 0, -.27, .5); tongue.scale.set(.16, .045, .28);
+const upT = new T.Group(), loT = new T.Group(); head.add(upT); jaw.add(loT);
+for (let i = -3; i < 4; i++) add(upT, new T.BoxGeometry(.058, .075, .03), std('#fffdf2', { roughness: .25 }), i * .061, -.34, .86 - Math.abs(i) * .018);
+
+const eyes = [];
+for (const s of [-1, 1]) {
+  const e = new T.Group(); e.position.set(s * eyeAt[0], eyeAt[1], eyeAt[2]); e.rotation.y = s * .25; head.add(e);
+  const ball = new T.Group(); e.add(ball); add(ball, new T.SphereGeometry(.105, 28, 22), std('#22120b', { roughness: .06 }));
+  const gl = new T.MeshBasicMaterial({ color: '#fff' });
+  const g1 = add(e, new T.SphereGeometry(.024, 12, 10), gl, -.03 - s * .015, .042, .092, false), g2 = add(e, new T.SphereGeometry(.011, 8, 8), gl, .032, -.032, .096, false);
+  const lid = add(e, new T.SphereGeometry(.122, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), std('#eaa27a', { side: T.DoubleSide, roughness: .8 }), 0, 0, 0, false);
+  eyes.push({ ball, lid, gl: [g1, g2] });
+}
+/* ---------- 19 號挑戰者（卡通公仔） ---------- */
+const foe = new T.Group(); foe.rotation.order = 'YXZ'; S.add(foe);
+const RV = (() => {
+  const SK = C('#e3a97f'), HAIR = C('#2a211e'), ORG = C('#f57a14'), NAVY = C('#16245a'), WHT = C('#fffdf8'), OLIVE = C('#5b5f45');
+  const wr = (x, y, z) => y < -1.1 ? .011 * Math.sin(y * 17 + x * 9 + Math.sin(x * 5) * 2) * smooth(-1.1, -1.5, y) : 0;
+  // 大肚子：把球衣撐開，下襬蓋不住，露出一截肚皮和肚臍
+  const bodyF = (x, y, z) => { let d = ell(x, y, z, 0, -1.72, 0, .74, .85, .56); d = smin(d, ell(x, y, z, 0, -1.2, -.03, .84, .42, .47), .35); d = smin(d, cap(x, y, z, [0, -.6, -.03], [0, -1.1, -.03], .3, .36), .15); d = smin(d, ell(x, y, z, 0, -2.4, 0, .74, .36, .58), .2); d = smin(d, ell(x, y, z, 0, -1.92, .3, .93, .74, .82), .16); return Math.max(d, .1 - Math.hypot(x, (y + 2.27) * 1.2, (z - 1.06) * .8)) + wr(x, y, z) * (1 - .7 * smooth(.3, .8, z)); };
+  const bodyG = sculpt(bodyF, [-1.15, -2.95, -.85], [1.15, -.35, 1.3], .034, (x, y, z) => {
+    const X = Math.abs(x), nk = Math.hypot(x, (y + .72) * .9), fr = smooth(.25, .75, z), side = .6 - .1 * smooth(-1.4, -1, y) + .2 * smooth(-1.3, -1.7, y), hem = -2.24 + .16 * fr;
+    if (y > -.86) return [SK, 0]; if (y < -2.44 - .04 * fr) return [OLIVE, .15]; if (y < hem - .05 && fr > .35) return [SK, 0]; if (y < hem + .03) return [WHT, .15]; if (nk < .4) return [WHT, .15]; if (nk < .47 || Math.abs(X - side) < .035 || y < hem + .08) return [NAVY, .1]; return X > side ? [WHT, .15] : [ORG, .15]; });
+  const bel = (y, z) => Math.exp(-((y + 1.95) ** 2) * 3.2) * smooth(.05, .8, z);
+  const bend = [(x, y) => [leanW(y), 0, 0], (x, y) => [0, leanW(y), 0], (x, y) => [0, 0, leanW(y)], (x, y, z) => { const w = Math.exp(-((y + 1.6) ** 2) * 2.5); return [x * w * .04, 0, z * w * .06]; }, (x, y, z) => { const w = bel(y, z); return [0, w * .3, w * .1]; }, (x, y, z) => [bel(y, z) * .3, 0, 0]];
+  morphs(bodyG, bend);
+  const BM = furry(bodyG, .05, foe).morphTargetInfluences;
+  const num = label(512, 420, (g, w, h) => { g.font = '900 360px "Arial Black",Impact,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#16245a'; g.lineWidth = 34; g.strokeText('19', w / 2, h / 2 + 14); g.strokeStyle = '#f57a14'; g.lineWidth = 16; g.strokeText('19', w / 2, h / 2 + 14); g.fillStyle = '#16245a'; g.fillText('19', w / 2, h / 2 + 14); });
+  // 號碼貼著肚子的弧度，跟著肚子一起晃
+  const plG = new T.PlaneGeometry(1.14, .72, 30, 20); { const q = plG.attributes.position; for (let n = 0; n < q.count; n++) { const x = q.getX(n), y = q.getY(n) - 1.64; let z = 1.6; for (let t = 0; t < 60; t++) { const d = bodyF(x, y, z); if (d < .002) break; z -= Math.max(.004, d * .6); } q.setXYZ(n, x, y, z + .024); } plG.computeVertexNormals(); morphs(plG, bend); }
+  const plate = add(foe, plG, std('#fff', { map: num, transparent: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2 }), 0, 0, 0, false); plate.morphTargetInfluences = BM;
+  const upG = sculpt((x, y, z) => cap(x, y, z, [0, .02, 0], [0, -.5, 0], y > -.3 ? .27 : .19, .17), [-.4, -.8, -.4], [.4, .4, .4], .035, (x, y) => y > -.32 ? [WHT, .15] : [SK, 0]), foG = sculpt((x, y, z) => cap(x, y, z, [0, 0, 0], [0, -.4, 0], .175, .16), [-.3, -.7, -.3], [.3, .3, .3], .05, () => [SK, 0]);
+  const arms = [-1, 1].map(s => { const sh = new T.Group(), el = new T.Group(); el.position.y = -.5; sh.add(el); foe.add(sh); furry(upG, .05, sh); furry(foG, .05, el); glove(el, '#1c3fae', s); return { sh, el, s }; });
+  const thG = sculpt((x, y, z) => cap(x, y, z, [0, .1, 0], [0, -.36, 0], .34, .3), [-.45, -.8, -.45], [.45, .6, .45], .06, () => [OLIVE, .15]), shG = sculpt((x, y, z) => Math.max(smin(cap(x, y, z, [0, .05, 0], [0, -.4, 0], .17, .14), ell(x, y, z, 0, -.44, .14, .2, .15, .36), .06), -.54 - y), [-.35, -.7, -.4], [.35, .35, .65], .03, (x, y) => y < -.34 ? [WHT, 0] : y < -.24 ? [NAVY, .1] : [SK, 0]);
+  const legs = [-1, 1].map(s => { const hip = new T.Group(), knee = new T.Group(); hip.position.set(s * .36, -2.35, 0); knee.position.y = -.41; hip.add(knee); foe.add(hip); furry(thG, .05, hip); furry(shG, .04, knee); return { hip, knee, s }; });
+  const head = new T.Group(); head.rotation.order = 'YXZ'; foe.add(head); const cav = (x, y, z) => ell(x, y, z, 0, -.43, .74, .23, .13, .32);
+  const hG = sculpt((x, y, z) => { const X = Math.abs(x); let d = ell(x, y, z, 0, .02, 0, .8, .88, .8); d = smin(d, ell(X, y, z, .3, -.26, .46, .3, .28, .3), .2); d = smin(d, ell(X, y, z, .82, -.02, .02, .1, .19, .13), .06); return Math.max(d, -cav(x, y, z)); }, [-1.1, -1.1, -1.1], [1.1, 1.1, 1.1], .038, (x, y, z) => {
+    const X = Math.abs(x); if (cav(x, y, z) < .03) return [DARK, 0]; if ((z < .02 && X < .82 && y > -.55) || (X > .62 && X < .79 && z < .2 && y > -.1)) return [HAIR, .7]; return [mixc(SK, C('#d98a68'), smooth(.28, .05, Math.hypot(X - .44, y + .14, z - .66)) * .5), 0]; });
+  morphs(hG, [puff(1), puff(-1), (x, y, z) => { const w = Math.exp(-((Math.abs(x) - .42) ** 2 + (y + .2) ** 2 + (z - .62) ** 2) * 14); return [Math.sign(x) * w * .05, w * .13, w * .07]; }, (x, y, z) => { const w = smooth(.1, -.5, y) * smooth(0, .5, z); return [-x * w * .28, 0, w * .13]; }]); const HM = furry(hG, .13, head).morphTargetInfluences;
+  const mus = new T.Group(); mus.position.set(0, -.28, .8); head.add(mus);
+  furry(sculpt((x, y, z) => { const X = Math.abs(x); return smin(cap(X, y, z, [.05, -.24, .87], [.3, -.29, .8], .075, .06), cap(X, y, z, [.3, -.29, .8], [.5, -.17, .68], .06, .025), .05); }, [-.65, -.5, .45], [.65, 0, 1.05], .032, () => [HAIR, 1]).translate(0, .28, -.8), .1, mus, 34);
+  const brows = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .285, .31, .73); head.add(g); furry(sculpt((x, y, z) => cap(x * s, y, z, [-.135, -.01, .06], [.135, .01, -.08], .042, .03), [-.26, -.12, -.2], [.26, .12, .2], .028, () => [HAIR, .8]), .05, g); return { g, s }; });
+  const nose = add(head, new T.SphereGeometry(.12, 24, 18), std('#dba077', { roughness: .45 }), 0, -.08, .84); nose.scale.set(1, .85, .9);
+  const jaw = new T.Group(); jaw.position.set(0, JY, .1); head.add(jaw);
+  furry(sculpt((x, y, z) => Math.max(ell(x, y, z, 0, -.62, .42, .46, .27, .4), -cav(x, y, z), y + .43), [-.6, -1, -.05], [.6, -.3, .95], .045, (x, y, z) => { if (cav(x, y, z) < .03) return [DARK, 0]; const b = smooth(.27, .17, Math.hypot(x, (y + .72) * .8)) * (z > .4); return [mixc(SK, HAIR, b), b]; }).translate(0, -JY, -.1), .1, jaw);
+  // 爆炸鬍：從鬢角長到胸口，嘴巴留洞
+  const bush = new T.Group(); jaw.add(bush);
+  const curl = (x, y, z) => .035 * Math.sin(x * 13 + y * 4) * Math.sin(y * 12 + z * 5) * Math.sin(z * 12 + x * 3 + 1), mouth = (x, y, z) => ell(x, y, z, 0, -.41, .86, .27, .15, .5);
+  furry(sculpt((x, y, z) => { const X = Math.abs(x); let d = ell(x, y, z, 0, -.86, .42, .62, .5, .42); d = smin(d, ell(X, y, z, .6, -.5, .28, .27, .42, .34), .18); d = smin(d, ell(x, y, z, 0, -1.18, .46, .36, .34, .3), .15); return Math.max(d + curl(x, y, z), -mouth(x, y, z)); }, [-1.05, -1.75, -.25], [1.05, .1, 1.1], .05, (x, y, z) => mouth(x, y, z) < .04 ? [HAIR, .25] : [HAIR, 1]).translate(0, -JY, -.1), .24, bush, 26);
+  const lick = new T.Group(); lick.position.set(0, -.27, .5); jaw.add(lick); const tg = add(lick, new T.CapsuleGeometry(.1, .3, 8, 18), std('#e8686f', { roughness: .25 }), 0, 0, .16); tg.rotation.x = Math.PI / 2; tg.scale.set(1.05, 1, .35); lick.visible = false;
+  const teeth = add(head, new T.BoxGeometry(.28, .06, .03), std('#fffdf2'), 0, -.36, .79);
+  const eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .27, .11, .74); e.rotation.y = s * .25; head.add(e); const w = add(e, new T.SphereGeometry(.115, 24, 18), std('#fffdf8', { roughness: .15 })); w.scale.set(1.05, .85, .8); const p = add(e, new T.SphereGeometry(.07, 18, 14), std('#22120b', { roughness: .06 }), 0, 0, .055, false); add(e, new T.SphereGeometry(.018, 8, 8), new T.MeshBasicMaterial({ color: '#fff' }), -.02, .03, .122, false); const lid = add(e, new T.SphereGeometry(.128, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#d29a72', { side: T.DoubleSide }), 0, 0, 0, false); const lo = add(e, new T.SphereGeometry(.127, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), std('#d29a72', { side: T.DoubleSide }), 0, 0, 0, false); return { e, w, lid, lo, p, s }; });
+  // 爆炸頭：兩側和後腦一直都在，頭頂那顆平常被帽子壓住
+  const curls = (g, f, lo, hi) => furry(sculpt((x, y, z) => f(Math.abs(x), y, z) + curl(x, y, z), lo, hi, .055, () => [HAIR, 1]), .26, g, 24);
+  curls(head, (x, y, z) => smin(smin(ell(x, y, z, .86, .16, -.2, .3, .36, .4), ell(x, y, z, .74, -.22, -.34, .3, .34, .36), .15), ell(x, y, z, 0, -.02, -.62, .7, .52, .4), .2), [-1.35, -.75, -1.2], [1.35, .7, .35]);
+  const afro = new T.Group(); afro.position.y = .35; head.add(afro);
+  curls(afro, (x, y, z) => smin(ell(x, y, z, 0, .62, -.14, 1.02, .88, .86), ell(x, y, z, .62, .22, -.12, .42, .42, .5), .2), [-1.35, -.45, -1.25], [1.35, 1.75, .95]);
+  const capG = new T.Group(); head.add(capG); // 黑帽
+  furry(sculpt((x, y, z) => Math.max(ell(x, y, z, 0, .4, -.04, .86, .62, .87), .4 - y), [-1, .3, -1.05], [1, 1.15, 1], .055, () => [C('#25272b'), .2]), .04, capG);
+  const br = add(capG, new T.SphereGeometry(1, 36, 14), std('#25272b', { roughness: .9 }), 0, .47, .82); br.scale.set(.56, .045, .42); br.rotation.x = -.22; add(capG, new T.SphereGeometry(.06, 12, 10), std('#25272b'), 0, 1.02, -.04); const patch = add(capG, new T.BoxGeometry(.24, .09, .03), std('#d5202a'), 0, .64, .79); patch.rotation.x = -.35;
+  return { root: foe, BM, HM, arms, legs, head, jaw, eyes, teeth, capG, plate, brows, mus, nose, lick, bush, afro };
+})();
+const ball = add(S, new T.SphereGeometry(.27, 32, 24), new T.MeshPhysicalMaterial({ color: '#2fae35', roughness: .5, clearcoat: .3, bumpMap: wrinkle, bumpScale: 1.2 })); ball.visible = false;
+
+const SC = .5, SF = .55, HT = 3.72; dog.scale.setScalar(SC); foe.scale.setScalar(SF); dog.rotation.order = 'YXZ';
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+/* ---------- 特效、聲音 ---------- */
+const O3 = new T.Object3D(), NP = 120, starShape = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? .45 : 1; starShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+const bitM = new T.InstancedMesh(new T.SphereGeometry(.42, 8, 6), new T.MeshStandardMaterial({ color: '#fff', roughness: .08, transparent: true, opacity: .8 }), NP), bits = Array.from({ length: NP }, () => ({ l: 0, x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, s: 0 })); let bi = 0; bitM.frustumCulled = false; S.add(bitM); for (let i = 0; i < NP; i++) bitM.setColorAt(i, C('#fff'));
+function burst(p, n, pow, cols, big = 1) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), b = rnd(-.5, 1), q = rnd(.4, 1) * pow; Object.assign(bits[bi], { x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * q, vy: b * q + 1, vz: Math.sin(a) * q * .7 + .6, s: rnd(.04, .09) * big, l: rnd(.4, .85) }); bitM.setColorAt(bi, C(cols[Math.random() * cols.length | 0])); bi = (bi + 1) % NP; } bitM.instanceColor.needsUpdate = true; }
+let AC, noise, sound = true; const wake = () => { try { AC ||= new (window.AudioContext || webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch {} }; for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, wake, true);
+const can = () => sound && AC && AC.state === 'running';
+function nz(len, freq, q, vol, type = 'bandpass', at = 0) { if (!can()) return; if (!noise) { noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = AC.currentTime + at, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f).connect(g).connect(AC.destination); s.start(t, Math.random() * .4, len + .02); }
+function tn(a, b, len, vol, type = 'sine', at = 0) { if (!can()) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len); }
+const sfx = { hit(h) { nz(.12, h ? 420 : 700, .5, h ? .9 : .55, 'lowpass'); tn(h ? 170 : 230, 55, h ? .24 : .13, h ? .6 : .4); nz(.03, 2600, .8, .3); }, block() { nz(.07, 380, .8, .4, 'lowpass'); tn(140, 100, .07, .2); }, whoosh() { nz(.15, 1300, .7, .14); }, tell(k) { k === 'ball' ? tn(300, 900, .3, .14, 'triangle') : tn(620, 760, .07, .1, 'square'); }, bell(n = 1) { for (let i = 0; i < n; i++) { tn(1180, 1170, .9, .22, 'sine', i * .28); tn(2790, 2780, .5, .08, 'sine', i * .28); } }, cheer() { nz(1.6, 1100, .4, .3); nz(1.3, 2100, .5, .14, 'bandpass', .1); }, count() { tn(440, 430, .12, .2, 'square'); }, perfect() { tn(880, 1320, .14, .16); tn(1320, 1760, .16, .12, 'sine', .07); }, fall() { nz(.3, 160, .5, .9, 'lowpass'); tn(100, 40, .3, .6); } };
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+
+/* ---------- 規則 ---------- */
+const LEN = 60, G = { phase: 'menu', paused: false, t: 0, clock: 0, stop: 0, slow: 0, shake: 0, hurt: 0, count: 0, countT: 0, mash: 0, who: null, cheer: 0 };
+const mk = () => ({ hp: 100, st: 100, s: 'idle', t: 0, side: 1, dur: 0, hit: false, downs: 0, hold: false, buf: null, bufT: 0, chain: 0, kind: 'jab', gap: 1.4, open: 0, hits: 0, guard: 0, dmg: 0, landed: 0, perfect: 0 });
+const P = mk(), F = mk(), D = {}, DIFF = { easy: { name: '簡單', tell: 1.3, gap: 1.35, dmg: .7, take: 1.15, perf: .28, open: 1.25, combo: .15, up: 30, ball: .16 }, normal: { name: '中等', tell: .95, gap: .85, dmg: 1.15, take: .85, perf: .2, open: 1, combo: .5, up: 45, ball: .27 }, hard: { name: '困難', tell: .74, gap: .55, dmg: 1.45, take: .7, perf: .16, open: .85, combo: .8, up: 60, ball: .32 } };
+let level = 'normal'; try { level = DIFF[localStorage.getItem('box-level')] ? localStorage.getItem('box-level') : level; } catch {} function pick(l) { level = l; Object.assign(D, DIFF[l]); try { localStorage.setItem('box-level', l); } catch {} } pick(level);
+const set = (o, s, dur = 0) => { o.s = s; o.t = 0; o.dur = dur; o.hit = false; };
+const TELL = { jab: .62, hook: .8, ball: 1.02 }, HURT = { jab: 11, hook: 16, ball: 23 }, FLY = .3;
+let msgT = 0; function say(t, k = .75) { $('msg').textContent = t; msgT = k; }
+function act(a) { // 玩家輸入
+  if (G.phase === 'down' && G.who === P) { G.mash = Math.min(1, G.mash + .1); return; } if (G.phase !== 'play') return;
+  if (P.s === 'block' && a !== 'block') { P.hold = false; set(P, 'idle'); }
+  const busy = P.s === 'punch' ? P.t < (P.heavy ? .62 : .2) : P.s === 'dodge' ? P.t < .36 : P.s === 'hurt' ? P.t < .3 : false; if (busy) { P.buf = a; P.bufT = .24; return; }
+  if (a === 'block') { P.hold = true; set(P, 'block'); return; }
+  if (a === 'dl' || a === 'dr') { P.side = a === 'dl' ? -1 : 1; set(P, 'dodge', .5); sfx.whoosh(); return; }
+  const cost = a === 'heavy' ? 28 : 9; if (P.st < cost) { say('體力不足', .5); return; } P.st -= cost; P.heavy = a === 'heavy'; P.side = a === 'pl' ? -1 : a === 'pr' ? 1 : -P.side; set(P, 'punch', P.heavy ? .72 : .3); sfx.whoosh();
+}
+const at = (f, y, z = .3) => V(f.position.x, f.position.y + y, f.position.z + z);
+function land() { // 玩家的拳到了
+  const h = P.heavy, open = F.s === 'open', tell = F.s === 'tell'; if (F.s === 'down') return;
+  if (!open && !tell && F.s !== 'strike') { F.guard = .32; sfx.block(); burst(at(foe, .2, .55), 3, 1.4, ['#ffffff']); if (h) { F.hp -= 3; KF.z.v -= 3; if (Math.random() < .35) { set(F, 'open', .8); F.hits = 3; say('破防！'); } } else if (++F.chain >= 3) { F.chain = 0; F.combo = 0; attack('jab', .72); } if (F.hp <= 0) knock(F); return; }
+  let d = (h ? 12 : open ? 4 : 3) * D.take; if (open && F.crit) d *= 1.25; F.hp -= d; P.landed++; F.chain = 0; G.stop = h ? .13 : .055; G.shake = h ? .2 : .07; const s = P.side; KF.y.v += s * (h ? 16 : 10); KF.r.v += s * (h ? 9 : 5); KF.p.v -= h ? 13 : 4; KF.z.v -= h ? 5 : 1.6; F.dent = s; F.pain = .3; F.age = 0; F.hvy = h; KF.c.v += s * (h ? 34 : 19); KF.t.v += s * (h ? 26 : 9); KF.e.v += h ? 26 : 9; KF.b.v += h ? 24 : 11; KF.w.v += s * (h ? 22 : 11); if (h) { G.slow = .2; G.zoom = 1; } sfx.hit(h); buzz(h ? 45 : 18); burst(at(foe, .05, .6), h ? 34 : 13, h ? 4.4 : 2.8, ['#ffffff', '#dfeeff'], h ? 1.6 : 1.1); G.cheer = Math.min(1, G.cheer + (h ? .5 : .15));
+  if (h && tell) { set(F, 'open', 1); F.hits = 1; F.crit = false; say('打斷！'); } if (h && open && !capFly.on) popCap(s);
+  if (open && ++F.hits >= 6) { set(F, 'recover', .45); KF.z.v -= 4; } if (F.hp <= 0) knock(F);
+}
+function attack(kind, q = 1) { F.kind = kind; F.side = Math.random() < .5 ? -1 : 1; const rage = F.hp < 50 || F.downs; set(F, 'tell', TELL[kind] * D.tell * q * (rage ? .84 : 1) + (rage && Math.random() < .25 ? .3 : 0)); sfx.tell(kind); }
+function impact() { // 對手的拳到了
+  const dodging = P.s === 'dodge' && P.t > .03 && P.t < .44, k = F.kind, ballK = k === 'ball';
+  if (dodging) { const good = P.t < D.perf; F.crit = good; F.hits = 0; set(F, 'open', (good ? 1.65 : 1.25) * D.open); P.st = Math.min(100, P.st + (good ? 30 : 12)); if (good) { say('完美閃避！'); G.slow = .3; sfx.perfect(); P.perfect++; } else say('反擊！', .5); F.combo = 0; return; }
+  if (P.s === 'block' && !ballK) { P.hp -= HURT[k] * .2 * D.dmg; P.st = Math.max(0, P.st - 12); KP.z.v -= 3; sfx.block(); burst(at(dog, .1, -.5), 4, 1.5, ['#ffffff']); set(F, 'recover', .5); if (P.hp <= 0) knock(P); return; }
+  P.hp -= HURT[k] * D.dmg; G.stop = .09; G.shake = .24; G.hurt = 1; KP.y.v += F.side * 10; KP.p.v -= 9; KP.z.v -= 4; sfx.hit(ballK); buzz(70); burst(at(dog, .1, -.4), ballK ? 14 : 8, 3, ['#ffffff', '#dfeeff'], 1.2); set(P, 'hurt', .42); P.hold = false; P.buf = null; P.dent = F.side; P.pain = .4; set(F, 'recover', .55); if (P.hp <= 0) knock(P);
+}
+function knock(o) { o.hp = 0; o.downs++; set(o, 'down'); if (o === F) KF.b.v += 26; G.phase = 'down'; G.who = o; G.count = 0; G.countT = .9; G.mash = 0; G.slow = .9; G.shake = .32; P.hold = false; P.buf = null; sfx.fall(); sfx.cheer(); G.cheer = 1; if (o === F && !capFly.on) popCap(P.side); if (o === F) { P.t = Math.min(P.t, .2); } else if (F.s !== 'idle') set(F, 'idle'); if (o.downs > 1) { G.ko = 1.5; say('KO！', 1.6); } else say('倒地！', .9); }
+function rise(o, hp) { o.hp = hp; set(o, 'idle'); o.gap = 1; G.phase = 'play'; capFly.on = false; P.st = 100; if (P.s !== 'idle') set(P, 'idle'); set(F, 'idle'); F.gap = 1.1; say('繼續！', .7); sfx.bell(); }
+function start() { Object.assign(P, mk()); Object.assign(F, mk()); for (const K of [KP, KF]) for (const k in K) K[k].x = K[k].v = 0; Object.assign(G, { phase: 'play', paused: false, t: 0, stop: 0, slow: 0, shake: 0, hurt: 0, cheer: 0, ko: 0 }); F.gap = 1.7; capFly.on = false; say('開打！', 1); sfx.bell(2); ui(); }
+function end(w) { G.phase = w; G.slow = 0; sfx.bell(3); if (w === 'win') sfx.cheer(); ui(); }
+const spring = () => ({ x: 0, v: 0 }), KP = { y: spring(), p: spring(), r: spring(), z: spring() }, KF = { y: spring(), p: spring(), r: spring(), z: spring(), c: spring(), t: spring(), e: spring(), a: spring(), b: spring(), w: spring() };
+const capFly = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0 }; function popCap(s) { Object.assign(capFly, { on: true, x: 0, y: 0, z: 0, vx: s * 2.4, vy: 5, vz: -1.6, r: 0 }); }
+
+function step(dt) {
+  G.clock += dt; G.hurt = damp(G.hurt, 0, 5, dt); G.shake = damp(G.shake, 0, 8, dt); G.cheer = damp(G.cheer, .12, .8, dt); for (const K of [KP, KF]) for (const k in K) { const s = K[k]; const soft = k === 'b' || k === 'w'; s.v += (-s.x * (soft ? 190 : 210)) * dt; s.v *= Math.exp((soft ? -4 : -11) * dt); s.x += s.v * dt; }
+  for (const o of [P, F]) { o.t += dt; o.pain = Math.max(0, (o.pain || 0) - dt); o.guard = Math.max(0, o.guard - dt); o.age = (o.age ?? 9) + dt; } G.zoom = damp(G.zoom || 0, 0, 4.5, dt);
+  if (capFly.on) { capFly.vy -= 11 * dt; capFly.x += capFly.vx * dt; capFly.y += capFly.vy * dt; capFly.z += capFly.vz * dt; capFly.r += dt * 9; const fl = -foe.position.y / SF + .3 * 0 - 0; if (capFly.y < fl - .2) { capFly.y = fl - .2; capFly.vx = capFly.vy = capFly.vz = 0; capFly.r -= dt * 9; } }
+  if (G.phase === 'down') {
+    if (G.ko > 0) { G.ko -= dt; if (G.ko <= 0) end(G.who === F ? 'win' : 'lose'); return; }
+    if (G.who === P && G.mash < 1) G.mash = Math.max(0, G.mash - .14 * dt); G.countT -= dt;
+    if (G.countT <= 0) { G.count++; G.countT = .75; sfx.count(); say(G.count + '', .7); if (G.who === F && G.count >= 5) return rise(F, D.up); if (G.who === P && G.count >= 10) return end('lose'); }
+    if (G.who === P && G.mash >= 1 && G.count >= 1) rise(P, 40); return;
+  }
+  if (G.phase !== 'play') return;
+  G.t += dt; if (G.t >= LEN) return end(P.hp > F.hp - (F.downs - P.downs) * 100 ? 'win' : 'lose');
+  P.st = Math.min(100, P.st + (P.s === 'idle' ? 26 : P.s === 'block' ? 8 : 12) * dt);
+  if (P.s === 'punch') { const h = P.heavy ? .4 : .1; if (!P.hit && P.t >= h) { P.hit = true; land(); } if (P.s === 'punch' && P.t > P.dur) set(P, 'idle'); }
+  else if ((P.s === 'dodge' || P.s === 'hurt') && P.t > P.dur) set(P, 'idle'); if (G.phase !== 'play') return;
+  if (P.buf) { P.bufT -= dt; const b = P.buf; if (P.bufT <= 0) P.buf = null; else { P.buf = null; const T0 = P.bufT; act(b); if (P.buf) P.bufT = T0; } }
+  const rage = F.hp < 50 || F.downs;
+  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { const r = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : r < .58 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
+  else if (F.s === 'tell') { if (F.t >= F.dur) { set(F, 'strike', .34); sfx.whoosh(); } }
+  else if (F.s === 'strike') { if (!F.hit && F.t >= (F.kind === 'ball' ? FLY : .11)) { F.hit = true; impact(); } }
+  else if (F.t >= F.dur && F.s !== 'down') { const again = F.s === 'recover' && F.combo; set(F, 'idle'); F.gap = rnd(.55, 1.15) * D.gap * (rage ? .75 : 1); if (again) { F.combo = 0; attack(Math.random() < .5 ? 'jab' : 'hook', .85); } }
+}
+
+/* ---------- 動作 ---------- */
+const DOWN = V(0, -1, 0), e1 = V(0, 0, 0), e2 = V(0, 0, 0), qi = new T.Quaternion();
+function ik(a, H, sx, off) { // 兩節手臂：給手的位置，算出肩膀和手肘
+  const A = .5, B = .68, Sx = V(a.s * sx, -1.2, 0).add(off); a.sh.position.copy(Sx); const d3 = H.clone().sub(Sx); let d = d3.length(); const k = Math.max(1, d / (A + B) / .97); a.sh.scale.setScalar(k); d /= k; const u = d3.normalize(), c = clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1), pole = V(a.s * .8, -1, -.2); pole.addScaledVector(u, -pole.dot(u)).normalize();
+  e1.copy(u).multiplyScalar(c).addScaledVector(pole, Math.sqrt(1 - c * c)); a.sh.quaternion.setFromUnitVectors(DOWN, e1); e2.copy(u).multiplyScalar(d).addScaledVector(e1, -A).normalize().applyQuaternion(qi.copy(a.sh.quaternion).invert()); a.el.quaternion.setFromUnitVectors(DOWN, e2);
+}
+const st0 = () => ({ h: [V(-.4, -.8, .9), V(.4, -.8, .9)], x: 0, y: 0, z: 0, roll: 0, pitch: 0, yaw: 0, fall: 0 }), AP = st0(), AF = st0(); let blink = 2, blink2 = 3; const GB = C('#16369c'), GR = C('#f01c0a');
+function rig(m, A, T0, K, dt, rate, o) { // 共用：位置、傾斜、手、腳、頭
+  for (const k of ['x', 'y', 'z', 'roll', 'pitch', 'yaw']) A[k] = damp(A[k], T0[k] || 0, rate, dt); A.fall = damp(A.fall, o.s === 'down' ? 1 : 0, 7, dt); A.h.forEach((h, i) => h.lerp(T0.h[i], 1 - Math.exp(-(T0.fast || 16) * dt)));
+  const sc = m.sc, bob = o.s === 'down' ? 0 : Math.abs(Math.sin(G.clock * 5 + m.off)) * .05, f = m.face, lean = V(K.y.x * .1, 0, A.pitch + K.z.x * .4);
+  m.root.position.set(m.x0 + A.x, HT * sc + bob + A.y - A.fall * (HT * sc - .42), m.z0 + f * (A.z + K.z.x * .5 - A.fall * .7)); m.root.rotation.set(-A.fall * 1.45, (f > 0 ? 0 : Math.PI) + A.yaw, A.roll * f * -1);
+  m.BM[0] = lean.x; m.BM[1] = 0; m.BM[2] = lean.z; m.BM[3] = Math.sin(G.clock * 4 + m.off);
+  m.arms.forEach((a, i) => ik(a, a.s < 0 ? A.h[0] : A.h[1], m.sx, V(lean.x * .85, 0, lean.z * .85)));
+  const sp = clamp(Math.abs((T0.x || 0) - A.x) + Math.abs((T0.z || 0) - A.z)); m.head.scale.setScalar(m.hs); m.legs.forEach((l, i) => { const s = i ? 1 : -1; l.hip.scale.set(1, 1.44, 1); l.hip.rotation.x = s * .16 + Math.sin(G.clock * 10 + i * 3.1) * .25 * sp - A.fall * .25 * (i + .5); l.hip.rotation.z = s * .1 + A.roll * .5 * f; l.knee.rotation.x = .12 + sp * .4 + A.fall * .5 * i; });
+  m.head.position.set(lean.x, m.hy, .06 + lean.z); m.head.rotation.set((T0.nod || 0) + K.p.x + A.fall * .2, K.y.x + (T0.turn || 0), K.r.x + (T0.tilt || 0)); const p = o.pain > 0 ? o.pain / .3 : 0, dn = o.dent || 1; m.HM[dn > 0 ? 0 : 1] = damp(m.HM[dn > 0 ? 0 : 1], -1.6 * p, 30, dt); m.HM[dn > 0 ? 1 : 0] = damp(m.HM[dn > 0 ? 1 : 0], 1.3 * p, 30, dt); m.jaw.rotation.x = damp(m.jaw.rotation.x, (p > 0 ? .5 : T0.mouth || 0) * (m === MF ? .6 : 1), 28, dt); m.jaw.position.x = damp(m.jaw.position.x, dn * p * .16, 28, dt);
+}
+const MP = { root: dog, sc: SC, x0: -.56, z0: 1.02, face: -1, off: 0, BM, HM, arms, legs, head, jaw, sx: .76, hs: .88, hy: -.06 }, MF = { ...RV, sc: SF, x0: .34, z0: -.72, face: 1, off: 1.7, sx: .84, hs: .8, hy: -.1 };
+function pose(dt) {
+  const won = G.phase === 'win', lost = G.phase === 'lose', menu = G.phase === 'menu', w = Math.sin(G.clock * 5) * .04, pt = P.t, ft = F.t;
+  // 聖誕老人（面向畫面內，所以畫面左手是 +x 那隻）
+  let t = { h: [V(-.42, -.78 + w, .98), V(.42, -.78 - w, .98)], pitch: .12 }, r = 13; const hi = P.side < 0 ? 1 : 0, hs = hi ? 1 : -1;
+  if (P.s === 'punch') { r = 22; t.fast = 34; if (P.heavy) { if (pt < .3) { t.h[hi].set(hs * .75, -1.9, -.1); t.y = -.16; t.yaw = hs * -.4; t.fast = 14; } else if (pt < .55) { t.h[hi].set(hs * .05, .55, 1.45); t.z = .82; t.y = .16; t.x = .5; t.pitch = .45; t.yaw = hs * .35; } } else if (pt < .17) { t.h[hi].set(hs * .08, .18, 1.6); t.z = .66; t.pitch = .4; t.yaw = hs * .3; t.x = .5; } }
+  if (P.s === 'dodge' && pt < .38) { r = 24; t.x = P.side * (P.side < 0 ? .6 : 1.15); t.roll = P.side * .42; t.y = -.12; }
+  if (P.s === 'block') { t.h = [V(-.2, -.28, .98), V(.2, -.28, .98)]; t.pitch = -.05; t.y = -.08; r = 20; t.fast = 26; }
+  if (P.s === 'hurt') { t.h = [V(-.75, -1, .5), V(.75, -.9, .5)]; t.z = -.2; }
+  if (P.s === 'down') t.h = [V(-1.05, -.7, .2), V(1.05, -.7, .2)];
+  if (won) { const c = Math.abs(Math.sin(G.clock * 6)); t.h = [V(-1.15, .3 + c * .12, .1), V(1.15, .3 + c * .12, .1)]; t.y = c * .1; t.pitch = 0; t.mouth = .14 + .12 * Math.sin(G.clock * 13); } if (menu) { t.mouth = 0; t.h = [V(-.4, -.95 + w, .95), V(.4, -.95 - w, .95)]; }
+  rig(MP, AP, t, KP, dt, r, P); if (menu) dog.rotation.y = 0; if (won) dog.rotation.y = 0; buckle.position.set(0, 0, BM[2] * leanW(-2.01) + BM[3] * .05); upT.visible = tongue.visible = jaw.rotation.x > .06;
+  blink -= dt; if (blink < -.13) blink = rnd(1.8, 4); const sh = P.s === 'down' || blink < 0 || P.pain > .1 ? 1 : 0; for (const e of eyes) { e.lid.rotation.x = damp(e.lid.rotation.x, -1.5 + sh * 2.8, 28, dt); for (const g of e.gl) g.visible = e.lid.rotation.x < .1; }
+  const ha = -KP.y.x * .5 - AP.roll * .4 + Math.sin(G.clock * 5) * .06; hatS.v += (ha - hatS.a) * 120 * dt; hatS.v *= Math.exp(-6 * dt); hatS.a = clamp(hatS.a + hatS.v * dt, -.6, .6); hatTop.rotation.set(-KP.p.x * .5, 0, hatS.a);
+  // 挑戰者（面向鏡頭）
+  const s = F.side, i = s < 0 ? 0 : 1, o = 1 - i, rage = F.hp < 50 || F.downs; let q = { h: [V(-.36, -.62 - w, .8), V(.36, -.62 + w, .8)], x: Math.sin(G.clock * 1.7) * .12, nod: -.12, pitch: .05 }; r = 11; let glow = 0;
+  if (F.s === 'tell') { const k = clamp(ft / F.dur), sh2 = Math.sin(G.clock * 60) * .02 * k; glow = .35 + .65 * Math.abs(Math.sin(ft * 16)); if (F.kind === 'jab') { q.h[i].set(s * .8, -.45 + sh2, -.35); q.yaw = -s * .32; q.z = -.14; } if (F.kind === 'hook') { q.h[i].set(s * 1.35, -.35 + sh2, .05); q.yaw = -s * .6; q.roll = s * -.16; q.y = -.08; q.z = -.1; } if (F.kind === 'ball') { q.h = [V(-.62, .72 + sh2, .2), V(.62, .72 + sh2, .2)]; q.pitch = -.3; q.z = -.3; q.mouth = .3; } }
+  if (F.s === 'strike') { r = 26; q.fast = 40; if (F.kind === 'ball') { q.h = [V(-.3, -.3, 1.25), V(.3, -.3, 1.25)]; q.pitch = .5; q.mouth = .35; } else { q.h[i].set(F.kind === 'hook' ? -s * .25 : 0, -.42, 1.6); q.z = .62; q.x = -.5; q.pitch = .45; q.yaw = s * (F.kind === 'hook' ? .7 : .35); q.mouth = .2; } }
+  if (F.s === 'open') { q.h = [V(-1.2, -1.75 + w, .62), V(1.2, -1.75 - w, .62)]; q.tilt = Math.sin(G.clock * 6) * .14; q.x = Math.sin(G.clock * 4) * .08; q.pitch = .22; q.mouth = .16; q.z = .12; }
+  if (F.guard > 0) { q.h = [V(-.18, -.2, .95), V(.18, -.2, .95)]; q.fast = 40; } if (F.s === 'recover') { q.pitch = .15; }
+  if (F.s === 'down') q.h = [V(-1.1, -.6, .1), V(1.1, -.6, .1)]; if (lost) { const c = Math.abs(Math.sin(G.clock * 6)); q.h = [V(-1.15, .35 + c * .1, 0), V(1.15, .35 + c * .1, 0)]; q.y = c * .08; q.mouth = .25; }
+  rig(MF, AF, q, KF, dt, r, F); { const k = F.s === 'down' ? .4 : 1; RV.BM[4] = clamp(KF.b.x + Math.sin(G.clock * 10 + 3.4) * .1 * k, -1.1, 1.1); RV.BM[5] = clamp(KF.w.x, -1.1, 1.1); } foe.visible = !menu; RV.teeth.visible = RV.jaw.rotation.x > .05; RV.jaw.position.y = JY + .075 * (1 - smooth(.02, .1, RV.jaw.rotation.x)); RV.jaw.position.x *= .6;
+  blink2 -= dt; if (blink2 < -.13) blink2 = rnd(1.8, 4); const sh3 = F.s === 'down' ? 1 : blink2 < 0 || F.pain > .1 ? 1 : F.s === 'open' ? .45 : rage || F.s === 'tell' ? .3 : .12; for (const e of RV.eyes) { e.lid.rotation.x = damp(e.lid.rotation.x, -1.3 + sh3 * 2.5, 26, dt); e.p.position.x = F.s === 'open' ? Math.sin(G.clock * 9) * .03 : 0; }
+  RV.arms.forEach((a, j) => { const on = F.s === 'tell' && F.kind !== 'ball' && j === i ? glow : 0; a.el.userData.m.color.copy(GB).lerp(GR, on); a.el.userData.m.emissive.setRGB(on * .3, 0, 0); a.el.userData.g.scale.setScalar(1 + on * .22); });
+  RV.capG.position.set(capFly.x, capFly.y, capFly.z); RV.capG.rotation.set(capFly.on ? capFly.r : 0, 0, capFly.on ? capFly.r * .4 : 0); if (!capFly.on) RV.capG.position.set(0, 0, 0);
+  face(dt, won, lost);
+  { const z = KF.a; z.v += ((capFly.on ? 1 : 0) - z.x) * 260 * dt; z.v *= Math.exp(-9 * dt); z.x = clamp(z.x + z.v * dt, 0, 1.4); RV.afro.visible = z.x > .05; RV.afro.scale.set(.75 + z.x * .25, Math.max(.05, z.x), .75 + z.x * .25); RV.afro.rotation.z = clamp(-KF.c.x * .3, -.35, .35);
+    RV.bush.rotation.z = clamp(KF.c.x * .5, -.5, .5); RV.bush.scale.y = 1 + clamp(Math.abs(KF.c.x) * .15, 0, .2); }
+  // 躲避球
+  ball.visible = F.kind === 'ball' && (F.s === 'tell' || (F.s === 'strike' && ft < FLY + .02) || (F.s === 'open' && ft < .4)); if (ball.visible) { const h = foe.localToWorld(V(0, 1.02, .62)), k = F.s === 'tell' ? 0 : F.s === 'strike' ? ft / FLY : 1 + ft * 2.4; ball.position.lerpVectors(h, V(-.56, 1.5, .9), k); if (F.s === 'tell') ball.scale.setScalar(1.3 + .12 * Math.sin(ft * 18)); ball.rotation.x += dt * 12; ball.material.emissive.setRGB(0, F.s === 'tell' ? .25 * glow : 0, 0); }
+  bits.forEach((b, n) => { if (b.l > 0) { b.l -= dt; b.vy -= 7 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; } O3.position.set(b.x, b.y, b.z); O3.rotation.set(0, 0, n + G.clock * 6); O3.scale.setScalar(b.l > 0 ? b.s * Math.min(1, b.l * 5) : 0); O3.updateMatrix(); bitM.setMatrixAt(n, O3.matrix); }); bitM.instanceMatrix.needsUpdate = true;
+  O3.rotation.set(0, 0, 0); seats.forEach(([x, y, z, a, b, p], n) => { O3.position.set(x, y + (calm ? 0 : Math.abs(Math.sin(G.clock * (3 + G.cheer * 6) + p)) * (.05 + G.cheer * .4)), z); O3.scale.set(a, b, a); O3.updateMatrix(); crowd.setMatrixAt(n, O3.matrix); }); crowd.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- 挑戰者的表情 ----------
+   ang 眉毛(+兇 -八字) by 眉高 u/l 上下眼皮 open 嘴 grin 顴骨 pucker 嘟嘴 eye 眼睛大小 px/py 眼珠 cross 鬥雞眼 tg 舌頭長度 */
+const EX = { ang: 0, by: 0, u: .1, l: 0, open: 0, grin: 0, pucker: 0, eye: 1, px: 0, py: 0, cross: 0, tg: 0, wink: 0, asym: 0 };
+const MOOD = {
+  idle: { ang: .28, u: .16, l: .1 }, tired: { ang: -.3, by: .03, u: .42, l: .12, open: .2, tg: .35 }, tell: { ang: .5, by: -.03, u: .28, l: .3, open: .1, grin: .8 }, ball: { ang: .45, by: .02, u: 0, open: .42, eye: 1.12 }, strike: { ang: .5, u: .2, l: .3, open: .34, grin: .6 },
+  miss: { ang: -.32, by: .14, u: -.1, open: .36, pucker: 1, eye: 1.36 }, dazed: { ang: -.22, by: .05, u: .38, l: .1, open: .2, tg: .75, cross: 1, asym: 1 }, block: { ang: .1, by: -.05, u: .75, l: .5, grin: .8 },
+  light: { ang: .15, by: .02, u: .2, l: .35, open: .26, grin: 1, wink: 1, eye: 1.05 }, pop: { ang: -.4, by: .2, u: -.2, open: .58, eye: 1.75, tg: 1.5, cross: .6 }, crush: { ang: .55, by: -.07, u: 1.05, l: .8, open: .12, grin: 1.3, pucker: .7 }, down: { ang: -.3, by: .06, u: .3, open: .3, tg: 1.15, cross: 1, asym: 1 }, happy: { ang: -.12, by: .08, u: .5, l: .75, open: .36, grin: 1.2 }
+};
+const halo = new T.Group(); S.add(halo); { const g = new T.ExtrudeGeometry(starShape, { depth: .35, bevelEnabled: false }), m = std('#ffc531', { emissive: '#a86a00', roughness: .35, metalness: .3 }); for (let i = 0; i < 5; i++) { const o = add(halo, g, m, 0, 0, 0, false); o.scale.setScalar(.085); } }
+function face(dt, won, lost) {
+  const low = F.hp < 30, hit = F.age < (F.hvy ? .8 : .36); let m = low ? 'tired' : 'idle', k = 14;
+  if (F.s === 'tell') m = F.kind === 'ball' ? 'ball' : 'tell'; else if (F.s === 'strike') m = 'strike'; else if (F.s === 'open') m = F.t < .34 && F.hits === 0 ? 'miss' : 'dazed'; if (F.guard > 0) m = 'block'; if (F.s === 'down') m = 'down'; if (lost) m = 'happy';
+  if (hit && !lost) { k = 34; m = F.hvy ? (F.age < .1 ? 'crush' : F.age < .5 ? 'pop' : m) : 'light'; } // 重拳：先整張臉皺起來，再眼睛舌頭一起彈出來
+  const t = MOOD[m]; for (const q in EX) EX[q] = damp(EX[q], t[q] ?? (q === 'eye' ? 1 : 0), q === 'eye' && hit ? 45 : k, dt); const s = F.dent || 1, w = G.clock, jig = KF.c.x, dz = EX.cross;
+  RV.HM[0] = clamp(-jig * 2.1, -2.3, 2) + EX.pucker * -.4; RV.HM[1] = clamp(jig * 2.1, -2.3, 2) + EX.pucker * -.4; RV.HM[2] = EX.grin; RV.HM[3] = EX.pucker;
+  RV.brows.forEach(({ g, s: b }) => { g.rotation.z = b * EX.ang + (EX.asym ? .25 * EX.asym : 0); g.position.y = .31 + EX.by + (b > 0 ? .07 * EX.asym : 0) + Math.abs(jig) * .06; });
+  const es = EX.eye + Math.abs(KF.e.x) * .16; RV.eyes.forEach(e => { const near = e.s === s ? EX.wink : 0, bl = blink2 < 0 && !hit && F.s !== 'down' ? 1 : 0, u = Math.max(EX.u + near * .7 + (e.s > 0 ? .22 * EX.asym : 0), bl), l = EX.l + near * .4;
+    e.e.scale.setScalar(es * (1 + (EX.asym ? e.s * .13 * EX.asym : 0))); e.e.position.z = .74 + (es - 1) * .13; e.lid.rotation.x = -1.35 + clamp(u, -.1, 1.05) * 2.35; e.lo.rotation.x = 1.35 - clamp(l) * 1.15; const sp = F.s === 'open' || F.s === 'down' ? 1 : 0;
+    e.p.position.x = -e.s * .052 * dz + Math.cos(w * 8 + e.s) * .018 * sp; e.p.position.y = Math.sin(w * 8 + e.s) * .022 * sp; e.p.scale.setScalar(m === 'miss' || m === 'pop' ? .62 : 1); });
+  const op = EX.open + (m === 'tired' ? .07 * Math.sin(w * 9) : m === 'happy' ? .1 * Math.sin(w * 14) : 0); RV.jaw.rotation.x = Math.max(0, op) * .72; RV.jaw.position.x = clamp(jig * .16, -.17, .17); RV.jaw.position.y = JY + .075 * (1 - smooth(.02, .12, op)); RV.jaw.scale.set(1 - EX.pucker * .22, 1, 1 + EX.pucker * .08);
+  RV.mus.position.set(clamp(jig * .12, -.12, .12), -.28 + EX.grin * .025, .8 + EX.pucker * .09); RV.mus.rotation.z = clamp(jig * .35, -.4, .4); RV.mus.scale.set(1 + EX.grin * .14 - EX.pucker * .35, 1, 1); RV.nose.position.x = clamp(jig * .13, -.12, .12); RV.nose.scale.set(1 + Math.abs(jig) * .3, .85 - Math.min(.3, Math.abs(jig) * .2), .9);
+  RV.teeth.visible = EX.grin > .4 || op > .12; const tgv = Math.max(0, EX.tg); RV.lick.visible = tgv > .08; RV.lick.scale.set(1, 1, .25 + tgv * .85); RV.lick.rotation.set(.35 + Math.sin(w * 7) * .1 * tgv, clamp(KF.t.x * .8, -1.1, 1.1) + (m === 'dazed' || m === 'down' ? .5 : 0), 0);
+  // 頭暈時頭上轉星星
+  const on = (F.s === 'open' && F.t > .3) || F.s === 'down'; halo.visible = on && !lost && G.phase !== 'menu'; if (halo.visible) { foe.updateMatrixWorld(); RV.head.localToWorld(halo.position.set(0, F.s === 'down' ? .5 : 1.32 + KF.a.x * .85, F.s === 'down' ? 1 : 0)); halo.children.forEach((o, i) => { const a = w * 4.2 + i * 1.2566; o.position.set(Math.cos(a) * .48, Math.sin(a * 2) * .04, Math.sin(a) * .3); o.rotation.y = -a; }); }
+}
+
+/* ---------- 鏡頭、畫質 ---------- */
+const camP = V(0, 2, 6), camL = V(0, 1, 0), tmp = V(0, 0, 0); let snap = true;
+function camera(dt) {
+  const tan = Math.tan(cam.fov * Math.PI / 360), asp = cam.aspect, p = G.phase, close = p === 'menu' || p === 'win' || p === 'lose', k = snap ? 1 : 1 - Math.exp(-(close ? 3 : 5) * dt); snap = false;
+  if (close) { const f = p === 'lose' ? foe : dog, big = p === 'lose' ? 1.25 : 1, d = Math.max(4.6, 1.3 / tan / asp) * big, sh = d * tan; tmp.set(f.position.x, 1.6, f.position.z + d); camP.lerp(tmp, k); tmp.set(f.position.x, (p === 'lose' ? 1.35 : 1.1) - sh * .4, f.position.z); camL.lerp(tmp, k); }
+  else { const d = Math.max(6, 1.42 / tan / asp), z = (G.phase === 'down' ? .86 : 1) * (1 - .17 * (calm ? 0 : G.zoom || 0)); tmp.set(.5 + AP.x * .12, 1.35 + d * .56 * z, d * .83 * z); camP.lerp(tmp, k); tmp.set(-.02 + AP.x * .1, 1.42, -.2); camL.lerp(tmp, k); }
+  const s = calm ? 0 : G.shake; cam.position.copy(camP).add(V(rnd(-s, s), rnd(-s, s), 0)); cam.lookAt(camL);
+}
+const Q = [[HI, 2], [5, 1.5], [0, 1.25]]; let qi2 = 0;
+function size() { const w = innerWidth, h = innerHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, Q[qi2][1])); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function quality(i) { qi2 = i; const c = Q[i][0]; for (const f of furMeshes) { f.sh.count = c; f.sh.visible = c > 0; f.shells.value = Math.max(1, c); } size(); }
+
+/* ---------- 操作 ---------- */
+const ptr = new Map();
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (G.paused || (e.pointerType === 'mouse' && e.button)) return; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, used: false }); });
+addEventListener('pointermove', e => { const s = ptr.get(e.pointerId); if (!s || s.used) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.hypot(dx, dy) < 28) return; s.used = true; if (Math.abs(dx) > Math.abs(dy)) act(dx < 0 ? 'dl' : 'dr'); else if (dy < 0) act('heavy'); else { s.block = true; act('block'); } });
+const lift = e => { const s = ptr.get(e.pointerId); if (!s) return; ptr.delete(e.pointerId); if (s.block) return unblock(); if (!s.used && e.type === 'pointerup') act(s.x < innerWidth / 2 ? 'pl' : 'pr'); }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+function unblock() { P.hold = false; if (P.s === 'block') set(P, 'idle'); if (P.buf === 'block') P.buf = null; }
+const KEY = { KeyJ: 'pl', KeyK: 'pr', KeyZ: 'pl', KeyX: 'pr', KeyA: 'dl', ArrowLeft: 'dl', KeyD: 'dr', ArrowRight: 'dr', KeyW: 'heavy', ArrowUp: 'heavy', KeyS: 'block', ArrowDown: 'block' };
+addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP') && (G.phase === 'play' || G.phase === 'down')) return pause(!G.paused); const a = KEY[e.code]; if (!a || e.repeat || G.paused) return; if (G.phase === 'play' || G.phase === 'down') { e.preventDefault(); act(a); } }); addEventListener('keyup', e => { if (KEY[e.code] === 'block') unblock(); });
+addEventListener('contextmenu', e => e.preventDefault());
+function pause(p) { if (G.phase !== 'play' && G.phase !== 'down') return; G.paused = p; ptr.clear(); unblock(); ui(); } addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+/* ---------- 介面 ---------- */
+function ui() {
+  const p = G.phase, over = p === 'win' || p === 'lose', show = p === 'menu' || over || G.paused; $('panel').hidden = !show; $('hud').hidden = p === 'menu' || over; $('how').hidden = over; $('lv').hidden = G.paused; const rb = $('lv-' + level); if (rb) rb.checked = true; if (show) msgT = 0;
+  if (over) { const ko = (p === 'win' ? F : P).downs > 1 || (p === 'win' ? F : P).hp <= 0; $('h').textContent = p === 'win' ? (ko ? 'KO 勝！' : '判定勝！') : ko ? '聖誕老人被擊倒了' : '判定落敗'; $('say').textContent = `${D.name}難度，打了 ${Math.round(G.t)} 秒，命中 ${P.landed} 拳，完美閃避 ${P.perfect} 次。`; $('go').textContent = '再打一場'; }
+  else if (G.paused) { $('h').textContent = '暫停中'; $('say').textContent = `還剩 ${Math.ceil(LEN - G.t)} 秒。`; $('go').textContent = '繼續'; }
+}
+for (const l in DIFF) $('lv-' + l).onchange = () => pick(l);
+$('go').onclick = () => { $('go').blur(); if (G.paused) pause(false); else start(); }; $('pause').onclick = () => pause(true); $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? '音效開' : '音效關'; $('snd').setAttribute('aria-pressed', sound); $('snd').blur(); };
+let tx = ''; function hud(dt) {
+  const n = Math.max(0, Math.ceil(LEN - G.t)) + ''; if (n !== tx) $('time').textContent = tx = n; const b = (id, v) => { $(id).style.transform = `scaleX(${clamp(v / 100)})`; }; b('hp', P.hp); b('ohp', F.hp); b('st', P.st); $('hurt').style.opacity = G.phase === 'play' || G.phase === 'down' ? G.hurt * .8 : 0;
+  msgT = Math.max(0, msgT - dt); const m = $('msg'); if (G.phase === 'down' && G.who === P && !G.ko && !G.paused) { m.textContent = `${G.count || ''} 快點擊！ ${Math.round(G.mash * 100)}%`; m.style.opacity = 1; } else m.style.opacity = Math.min(1, msgT * 6);
+}
+let last = 0, fr = [], slow = 0, shown = 0;
+function loop(now) {
+  const ms = last ? now - last : 16; last = now; let dt = Math.min(ms / 1000, .05), raw = dt;
+  if (!G.paused) { if (G.slow > 0) { G.slow -= dt; dt *= .3; } if (G.stop > 0) { G.stop -= raw; dt = 0; } for (let r = dt; r > 1e-6; r -= 1 / 120) step(Math.min(r, 1 / 120)); fu.wind.value += dt * 3; if (dt) pose(dt); }
+  camera(raw); R.render(S, cam); hud(G.paused ? 0 : raw); if (ms < 500) fr.push(ms);
+  if (now - shown > 1000 && fr.length > 5) { const f = 1000 * fr.length / fr.reduce((a, b) => a + b); $('fps').textContent = `${Math.round(f)} fps，最慢 ${Math.round(Math.max(...fr))} ms`; fr = []; shown = now; slow = f < 40 ? slow + 1 : 0; if (slow > 2 && qi2 < 2) { slow = 0; quality(qi2 + 1); } }
+  requestAnimationFrame(loop);
+}
+window.game = { EX, pick, KF, G, P, F, D, act, step, start, attack, unblock }; // 測試用
+size(); addEventListener('resize', size); new ResizeObserver(size).observe(document.documentElement); pose(.016); ui(); $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

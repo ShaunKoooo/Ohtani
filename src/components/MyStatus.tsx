@@ -167,6 +167,18 @@ function MyStatus({ employeeId, onSwitchUser }: Props) {
         </div>
       )}
 
+      {/* 小遊戲：開新分頁，讓這一頁繼續更新結果 */}
+      <Button
+        size="large"
+        block
+        href="/santa-boxing/index.html"
+        target="_blank"
+        rel="noopener"
+        style={{ marginTop: 16, height: 50, fontSize: 18, fontWeight: 'bold', background: THEME.primary, borderColor: THEME.primary, color: 'white' }}
+      >
+        🥊 玩遊戲
+      </Button>
+
       <div style={{ textAlign: 'center', marginTop: 20 }}>
         <Text style={{ color: THEME.muted, fontSize: 12, display: 'block', marginBottom: 8 }}>
           請保持此頁面開啟，結果公布時會自動更新
