@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>暴打怪人</title>
-<meta name="claude:search" content="A one-on-one cartoon boxing game in Traditional Chinese, seen from behind Santa Claus. Read the wind-up of a challenger in a black cap and orange number 19 vest, dodge or block his punches and his green dodgeball throw, then counter with left, right and heavy punches before the 60 second round ends. Three difficulty levels and exaggerated funny hit reactions. Taps and swipes on a phone, keys on a computer. Dark spotlit arena, leather gloves, detailed cloth and hair, sweat spray and no blood. Also: Punch-Out style timing game, Christmas game, three.js.">
+<title>暴揍ㄌㄅㄐ</title>
+<meta name="claude:search" content="A one-on-one cartoon boxing game in Traditional Chinese, seen from behind Santa Claus. Read the wind-up of a challenger in a black cap and orange number 19 vest, dodge or block his punches, belly bump, beard whip and green dodgeball throw, then counter with left, right and heavy punches before the 60 second round ends. Three difficulty levels and exaggerated funny hit reactions. Taps and swipes on a phone, keys on a computer. Dark spotlit arena, leather gloves, detailed cloth and hair, sweat spray and no blood. Also: Punch-Out style timing game, Christmas game, three.js.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -26,10 +26,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pill{pointer-events:auto;min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--paper);color:var(--ink);white-space:nowrap}
 #msg{position:fixed;inset:27% 16px auto;text-align:center;font-size:clamp(34px,11vw,64px);line-height:1.05;color:var(--paper);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#cast{position:fixed;inset:auto 16px calc(34px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:min(460px,calc(100% - 32px));display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:14px;background:#0a1330e6;color:var(--paper);font-size:17px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}#cast b{flex:none;font-weight:400;font-size:14px;padding:3px 8px;border-radius:8px;background:var(--red)}
+#quote{font-size:19px;color:var(--red)}
 #panel{position:fixed;inset:auto 0 0;background:var(--paper);padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 #panel>div{max-width:560px;margin:auto}
 h1{font-weight:400;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 6px}#panel p{margin:0 0 10px}
-table{border-collapse:collapse;margin:0 0 14px;width:100%}td{padding:3px 0;border-top:1px solid #0b1c4a22}tr:first-child td{border:0}td:not(:first-child){padding-left:10px}
+table{border-collapse:collapse;margin:0 0 14px;width:100%}td{padding:3px 0;border-top:1px solid #0b1c4a22}tr:first-child td{border:0}td:first-child,td:last-child{white-space:nowrap}td:not(:first-child){padding-left:10px}
 fieldset{border:0;margin:0 0 14px;padding:0;display:flex;gap:8px;align-items:center}legend{float:left;padding:0 6px 0 0}fieldset input{position:absolute;opacity:0;width:1px;height:1px}fieldset label{flex:1;min-height:46px;display:grid;place-items:center;border-radius:23px;border:2px solid var(--ink);cursor:pointer}fieldset input:checked+label{background:var(--ink);color:var(--paper)}fieldset input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
 #go{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--red);color:#fff;font-size:20px}
 #fps{position:fixed;left:16px;bottom:8px;font-size:13px;color:var(--paper);text-shadow:0 0 4px #000;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -38,11 +40,11 @@ fieldset{border:0;margin:0 0 14px;padding:0;display:flex;gap:8px;align-items:cen
 </head>
 <body>
 <canvas id="c" aria-label="拳擊擂台"></canvas><div id="vig"></div><div id="hurt"></div>
-<div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>怪人<div class="bar r"><i id="ohp"></i></div></div></div>
+<div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>ㄌㄅㄐ<div class="bar r"><i id="ohp"></i></div></div></div>
 <div class="btns"><button class="pill" id="snd" aria-pressed="true">音效開</button><button class="pill" id="pause">暫停</button></div></div>
-<div id="msg" aria-live="polite"></div><div id="fps"></div>
-<div id="panel"><div><h1 id="h">暴打怪人</h1><p id="say">看懂他的預備動作，閃開之後就是你的機會。</p>
-<table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了躲避球）</td><td>S</td></tr></table>
+<div id="msg" aria-live="polite"></div><div id="cast"><b>主播</b><span id="line"></span></div><div id="fps"></div>
+<div id="panel"><div><h1 id="h">暴揍ㄌㄅㄐ</h1><p id="quote">說好週五給，今天又週一了。訊息不回，只好上擂台問。</p><p id="say">看懂他的預備動作，閃開之後就是你的機會。</p>
+<table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了「已讀不回」球）</td><td>S</td></tr></table>
 <fieldset id="lv"><legend>難度</legend><input type="radio" name="lv" id="lv-easy"><label for="lv-easy">簡單</label><input type="radio" name="lv" id="lv-normal"><label for="lv-normal">中等</label><input type="radio" name="lv" id="lv-hard"><label for="lv-hard">困難</label></fieldset>
 <button id="go" disabled>載入中…</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -302,7 +304,7 @@ const RV = (() => {
     const X = Math.abs(x), nk = Math.hypot(x, (y + .72) * .9), fr = smooth(.25, .75, z), side = .6 - .1 * smooth(-1.4, -1, y) + .2 * smooth(-1.3, -1.7, y), hem = -2.24 + .16 * fr;
     if (y > -.86) return [SK, 0]; if (y < -2.44 - .04 * fr) return [OLIVE, .15]; if (y < hem - .05 && fr > .35) return [SK, 0]; if (y < hem + .03) return [WHT, .15]; if (nk < .4) return [WHT, .15]; if (nk < .47 || Math.abs(X - side) < .035 || y < hem + .08) return [NAVY, .1]; return X > side ? [WHT, .15] : [ORG, .15]; });
   const bel = (y, z) => Math.exp(-((y + 1.95) ** 2) * 3.2) * smooth(.05, .8, z);
-  const bend = [(x, y) => [leanW(y), 0, 0], (x, y) => [0, leanW(y), 0], (x, y) => [0, 0, leanW(y)], (x, y, z) => { const w = Math.exp(-((y + 1.6) ** 2) * 2.5); return [x * w * .04, 0, z * w * .06]; }, (x, y, z) => { const w = bel(y, z); return [0, w * .3, w * .1]; }, (x, y, z) => [bel(y, z) * .3, 0, 0]];
+  const bend = [(x, y) => [leanW(y), 0, 0], (x, y) => [0, leanW(y), 0], (x, y) => [0, 0, leanW(y)], (x, y, z) => { const w = Math.exp(-((y + 1.6) ** 2) * 2.5); return [x * w * .04, 0, z * w * .06]; }, (x, y, z) => { const w = bel(y, z); return [0, w * .3, w * .1]; }, (x, y, z) => [bel(y, z) * .3, 0, 0], (x, y, z) => { const w = bel(y, z); return [x * w * .5, (y + 1.95) * w * .6, w * .7]; }];
   morphs(bodyG, bend);
   const BM = furry(bodyG, .05, foe).morphTargetInfluences;
   const num = label(512, 420, (g, w, h) => { g.font = '900 360px "Arial Black",Impact,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#16245a'; g.lineWidth = 34; g.strokeText('19', w / 2, h / 2 + 14); g.strokeStyle = '#f57a14'; g.lineWidth = 16; g.strokeText('19', w / 2, h / 2 + 14); g.fillStyle = '#16245a'; g.fillText('19', w / 2, h / 2 + 14); });
@@ -327,6 +329,8 @@ const RV = (() => {
   const bush = new T.Group(); jaw.add(bush);
   const curl = (x, y, z) => .035 * Math.sin(x * 13 + y * 4) * Math.sin(y * 12 + z * 5) * Math.sin(z * 12 + x * 3 + 1), mouth = (x, y, z) => ell(x, y, z, 0, -.41, .86, .27, .15, .5);
   furry(sculpt((x, y, z) => { const X = Math.abs(x); let d = ell(x, y, z, 0, -.86, .42, .62, .5, .42); d = smin(d, ell(X, y, z, .6, -.5, .28, .27, .42, .34), .18); d = smin(d, ell(x, y, z, 0, -1.18, .46, .36, .34, .3), .15); return Math.max(d + curl(x, y, z), -mouth(x, y, z)); }, [-1.05, -1.75, -.25], [1.05, .1, 1.1], .05, (x, y, z) => mouth(x, y, z) < .04 ? [HAIR, .25] : [HAIR, 1]).translate(0, -JY, -.1), .24, bush, 26);
+  // 鬍子鞭：平常藏在鬍子裡，三節，越尾端越細
+  const whip = []; { let p = jaw; for (let n = 0; n < 3; n++) { const g = new T.Group(), a = .33 - n * .06, b = a - .06; g.rotation.order = 'YXZ'; if (n) g.position.y = -.9; else g.position.set(0, -.62 - JY, .55); p.add(g); furry(sculpt((x, y, z) => cap(x, y, z, [0, 0, 0], [0, -.9, 0], a, b) + curl(x, y, z) * .7, [-.4, -1.3, -.4], [.4, .4, .4], .05, () => [HAIR, 1]), .2, g, 26); whip.push(g); p = g; } whip[0].visible = false; }
   const lick = new T.Group(); lick.position.set(0, -.27, .5); jaw.add(lick); const tg = add(lick, new T.CapsuleGeometry(.1, .3, 8, 18), std('#e8686f', { roughness: .25 }), 0, 0, .16); tg.rotation.x = Math.PI / 2; tg.scale.set(1.05, 1, .35); lick.visible = false;
   const teeth = add(head, new T.BoxGeometry(.28, .06, .03), std('#fffdf2'), 0, -.36, .79);
   const eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .27, .11, .74); e.rotation.y = s * .25; head.add(e); const w = add(e, new T.SphereGeometry(.115, 24, 18), std('#fffdf8', { roughness: .15 })); w.scale.set(1.05, .85, .8); const p = add(e, new T.SphereGeometry(.07, 18, 14), std('#22120b', { roughness: .06 }), 0, 0, .055, false); add(e, new T.SphereGeometry(.018, 8, 8), new T.MeshBasicMaterial({ color: '#fff' }), -.02, .03, .122, false); const lid = add(e, new T.SphereGeometry(.128, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#d29a72', { side: T.DoubleSide }), 0, 0, 0, false); const lo = add(e, new T.SphereGeometry(.127, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), std('#d29a72', { side: T.DoubleSide }), 0, 0, 0, false); return { e, w, lid, lo, p, s }; });
@@ -338,7 +342,7 @@ const RV = (() => {
   const capG = new T.Group(); head.add(capG); // 黑帽
   furry(sculpt((x, y, z) => Math.max(ell(x, y, z, 0, .4, -.04, .86, .62, .87), .4 - y), [-1, .3, -1.05], [1, 1.15, 1], .055, () => [C('#25272b'), .2]), .04, capG);
   const br = add(capG, new T.SphereGeometry(1, 36, 14), std('#25272b', { roughness: .9 }), 0, .47, .82); br.scale.set(.56, .045, .42); br.rotation.x = -.22; add(capG, new T.SphereGeometry(.06, 12, 10), std('#25272b'), 0, 1.02, -.04); const patch = add(capG, new T.BoxGeometry(.24, .09, .03), std('#d5202a'), 0, .64, .79); patch.rotation.x = -.35;
-  return { root: foe, BM, HM, arms, legs, head, jaw, eyes, teeth, capG, plate, brows, mus, nose, lick, bush, afro };
+  return { root: foe, BM, HM, arms, legs, head, jaw, eyes, teeth, capG, plate, brows, mus, nose, lick, bush, afro, whip };
 })();
 const ball = add(S, new T.SphereGeometry(.27, 32, 24), new T.MeshPhysicalMaterial({ color: '#2fae35', roughness: .5, clearcoat: .3, bumpMap: wrinkle, bumpScale: 1.2 })); ball.visible = false;
 
@@ -353,7 +357,7 @@ let AC, noise, sound = true; const wake = () => { try { AC ||= new (window.Audio
 const can = () => sound && AC && AC.state === 'running';
 function nz(len, freq, q, vol, type = 'bandpass', at = 0) { if (!can()) return; if (!noise) { noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const t = AC.currentTime + at, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f).connect(g).connect(AC.destination); s.start(t, Math.random() * .4, len + .02); }
 function tn(a, b, len, vol, type = 'sine', at = 0) { if (!can()) return; const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len); }
-const sfx = { hit(h) { nz(.12, h ? 420 : 700, .5, h ? .9 : .55, 'lowpass'); tn(h ? 170 : 230, 55, h ? .24 : .13, h ? .6 : .4); nz(.03, 2600, .8, .3); }, block() { nz(.07, 380, .8, .4, 'lowpass'); tn(140, 100, .07, .2); }, whoosh() { nz(.15, 1300, .7, .14); }, tell(k) { k === 'ball' ? tn(300, 900, .3, .14, 'triangle') : tn(620, 760, .07, .1, 'square'); }, bell(n = 1) { for (let i = 0; i < n; i++) { tn(1180, 1170, .9, .22, 'sine', i * .28); tn(2790, 2780, .5, .08, 'sine', i * .28); } }, cheer() { nz(1.6, 1100, .4, .3); nz(1.3, 2100, .5, .14, 'bandpass', .1); }, count() { tn(440, 430, .12, .2, 'square'); }, perfect() { tn(880, 1320, .14, .16); tn(1320, 1760, .16, .12, 'sine', .07); }, fall() { nz(.3, 160, .5, .9, 'lowpass'); tn(100, 40, .3, .6); } };
+const sfx = { hit(h) { nz(.12, h ? 420 : 700, .5, h ? .9 : .55, 'lowpass'); tn(h ? 170 : 230, 55, h ? .24 : .13, h ? .6 : .4); nz(.03, 2600, .8, .3); }, block() { nz(.07, 380, .8, .4, 'lowpass'); tn(140, 100, .07, .2); }, whoosh() { nz(.15, 1300, .7, .14); }, tell(k) { if (k === 'belly') { tn(90, 260, .5, .4, 'triangle'); return; } if (k === 'beard') { nz(.4, 900, 1.5, .25); tn(420, 640, .3, .1, 'triangle'); return; } k === 'ball' ? tn(300, 900, .3, .14, 'triangle') : tn(620, 760, .07, .1, 'square'); }, bell(n = 1) { for (let i = 0; i < n; i++) { tn(1180, 1170, .9, .22, 'sine', i * .28); tn(2790, 2780, .5, .08, 'sine', i * .28); } }, cheer() { nz(1.6, 1100, .4, .3); nz(1.3, 2100, .5, .14, 'bandpass', .1); }, count() { tn(440, 430, .12, .2, 'square'); }, perfect() { tn(880, 1320, .14, .16); tn(1320, 1760, .16, .12, 'sine', .07); }, boing() { tn(130, 430, .16, .5); tn(430, 150, .3, .35, 'sine', .15); }, fall() { nz(.3, 160, .5, .9, 'lowpass'); tn(100, 40, .3, .6); } };
 const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
 
 /* ---------- 規則 ---------- */
@@ -362,8 +366,37 @@ const mk = () => ({ hp: 100, st: 100, s: 'idle', t: 0, side: 1, dur: 0, hit: fal
 const P = mk(), F = mk(), D = {}, DIFF = { easy: { name: '簡單', tell: 1.3, gap: 1.35, dmg: .7, take: 1.15, perf: .28, open: 1.25, combo: .15, up: 30, ball: .16 }, normal: { name: '中等', tell: .95, gap: .85, dmg: 1.15, take: .85, perf: .2, open: 1, combo: .5, up: 45, ball: .27 }, hard: { name: '困難', tell: .74, gap: .55, dmg: 1.45, take: .7, perf: .16, open: .85, combo: .8, up: 60, ball: .32 } };
 let level = 'normal'; try { level = DIFF[localStorage.getItem('box-level')] ? localStorage.getItem('box-level') : level; } catch {} function pick(l) { level = l; Object.assign(D, DIFF[l]); try { localStorage.setItem('box-level', l); } catch {} } pick(level);
 const set = (o, s, dur = 0) => { o.s = s; o.t = 0; o.dur = dur; o.hit = false; };
-const TELL = { jab: .62, hook: .8, ball: 1.02 }, HURT = { jab: 11, hook: 16, ball: 23 }, FLY = .3;
+const TELL = { jab: .62, hook: .8, ball: 1.02, belly: .98, beard: .84 }, HURT = { jab: 11, hook: 16, ball: 23, belly: 19, beard: 8 }, CALL = { ball: '已讀不回！', belly: '肚子頂！', beard: '鬍子鞭！' }, FLY = .3;
 let msgT = 0; function say(t, k = .75) { $('msg').textContent = t; msgT = k; }
+/* ---------- 主播播報：不回訊息、沒做完、忘記做 ---------- */
+const LINES = {
+  start: ['ㄌㄅㄐ進場了！比預定時間晚了三天！', '比賽開始！ㄌㄅㄐ說他完全忘了今天有比賽！', '賽前傳訊息給ㄌㄅㄐ，到現在還沒回！'],
+  jab: ['一記「啊我忘了」直拳！', '「下午給你」拳！是哪天下午？', '這拳很快，比他回訊息快多了！'],
+  hook: ['「快好了」勾拳！上週也說快好了！', '「剩一點點」勾拳！剩的是百分之九十！', '側面飛來一記「我以為我做完了」！'],
+  ball: ['大絕「已讀不回」！擋不住，快閃！', '「已讀不回」飛過來了！防禦沒用，閃開！'],
+  belly: ['肚子頂過來了！裡面裝的都是沒做完的事！', '肚子鼓起來了！待辦清單也是這樣鼓的！'],
+  beard: ['鬍子鞭！上次答應的時候還沒這麼長！', '鬍子甩過來了！等他回訊息等到長這麼長！'],
+  hit: ['這拳是上週五的進度！', '這拳幫他設了鬧鐘！', '這拳叫「請問有更新嗎」！', '叮咚！您有一則未讀的拳頭！', '這拳是第三次提醒！', '打到他想起來為止！'],
+  heavy: ['重拳！他好像想起什麼了……又忘了！', '這一拳，等於 99 則未讀訊息！', '眼睛都凸出來了！終於看到訊息了嗎！', '重拳！未完成事項震出來三件！'],
+  cap: ['帽子飛了！答應的事也一起飛了！', '帽子底下全是頭髮，就是沒有待辦清單！'],
+  perfect: ['完美閃避！跟他閃訊息一樣熟練！', '漂亮！這個反應速度，ㄌㄅㄐ該學學！'],
+  dodge: ['閃開了！他這拳也沒做完！', '打空了！他忘記瞄準！'],
+  guard: ['被擋下來了！他開了勿擾模式！', '沒打中！ㄌㄅㄐ目前不在線上！', '擋住了！他說「等我忙完」！'],
+  block: ['擋得好！這次換你不讀不回！', '穩穩擋下！'],
+  hurt: ['被打中了！他打人倒是很準時！', '好痛！這拳他怎麼就沒忘記！'],
+  low: ['ㄌㄅㄐ快不行了！電量跟他的進度一樣，剩一點點！', 'ㄌㄅㄐ搖搖晃晃，看起來很想說「明天再打」！'],
+  idle: ['ㄌㄅㄐ看起來在思考……沒有，他在放空。', '現場連線ㄌㄅㄐ……沒有回應。', '對話框顯示「正在輸入」，已經兩個小時了。', '場邊有人問進度，ㄌㄅㄐ假裝沒聽到。', '他說「記得記得」，表情是完全不記得。', '他的進度條停在 80%，從上個月開始。'],
+  ten: ['剩十秒！死線到了！ㄌㄅㄐ：「什麼死線？」'],
+  fdown: ['倒地！ㄌㄅㄐ狀態：離線！', '倒下了！這次真的不會回訊息了！'],
+  count: ['一！訊息已送達！', '二！訊息已讀！', '三！對方正在輸入……', '四！對方又不輸入了！'],
+  frise: ['他站起來了！這是他今年第一次準時！', '起來了！他忘記自己剛剛倒地！'],
+  pdown: ['聖誕老人倒了！快起來，他還欠你東西！'],
+  prise: ['站起來了！沒收到檔案絕不倒下！'],
+  fko: ['KO！ㄌㄅㄐ倒下了，待辦事項還站著！'], pko: ['KO！聖誕老人等訊息等到昏倒了！']
+}, WIN = ['ㄌㄅㄐ：「好啦好啦，明天一定給你。」', 'ㄌㄅㄐ：「你有傳訊息給我嗎？我看一下……」', 'ㄌㄅㄐ：「我做完了啊，剩存檔而已。」', '人是打倒了，東西還是沒做完。'], LOSE = ['ㄌㄅㄐ：「打贏了！所以那件事可以忘了吧？」', '你傳了「下次再戰」，ㄌㄅㄐ已讀。', 'ㄌㄅㄐ難得把一件事做完，就是打倒你。'];
+let castT = 0, castP = 0, quiet = 0, lowSaid = false, tenSaid = false; const bag = {};
+const draw = (k, list) => { if (!bag[k]?.length) bag[k] = list.map((_, i) => i).sort(() => Math.random() - .5); return list[bag[k].pop()]; }; // 抽完一輪才會重複
+function cast(k, pri = 0, chance = 1, line) { if ((castT > (pri ? 1.5 : 0) && pri <= castP && pri < 3) || Math.random() > chance) return; $('line').textContent = line || draw(k, LINES[k]); castP = pri; castT = 2.6; quiet = 0; }
 function act(a) { // 玩家輸入
   if (G.phase === 'down' && G.who === P) { G.mash = Math.min(1, G.mash + .1); return; } if (G.phase !== 'play') return;
   if (P.s === 'block' && a !== 'block') { P.hold = false; set(P, 'idle'); }
@@ -375,21 +408,22 @@ function act(a) { // 玩家輸入
 const at = (f, y, z = .3) => V(f.position.x, f.position.y + y, f.position.z + z);
 function land() { // 玩家的拳到了
   const h = P.heavy, open = F.s === 'open', tell = F.s === 'tell'; if (F.s === 'down') return;
-  if (!open && !tell && F.s !== 'strike') { F.guard = .32; sfx.block(); burst(at(foe, .2, .55), 3, 1.4, ['#ffffff']); if (h) { F.hp -= 3; KF.z.v -= 3; if (Math.random() < .35) { set(F, 'open', .8); F.hits = 3; say('破防！'); } } else if (++F.chain >= 3) { F.chain = 0; F.combo = 0; attack('jab', .72); } if (F.hp <= 0) knock(F); return; }
-  let d = (h ? 12 : open ? 4 : 3) * D.take; if (open && F.crit) d *= 1.25; F.hp -= d; P.landed++; F.chain = 0; G.stop = h ? .13 : .055; G.shake = h ? .2 : .07; const s = P.side; KF.y.v += s * (h ? 16 : 10); KF.r.v += s * (h ? 9 : 5); KF.p.v -= h ? 13 : 4; KF.z.v -= h ? 5 : 1.6; F.dent = s; F.pain = .3; F.age = 0; F.hvy = h; KF.c.v += s * (h ? 34 : 19); KF.t.v += s * (h ? 26 : 9); KF.e.v += h ? 26 : 9; KF.b.v += h ? 24 : 11; KF.w.v += s * (h ? 22 : 11); if (h) { G.slow = .2; G.zoom = 1; } sfx.hit(h); buzz(h ? 45 : 18); burst(at(foe, .05, .6), h ? 34 : 13, h ? 4.4 : 2.8, ['#ffffff', '#dfeeff'], h ? 1.6 : 1.1); G.cheer = Math.min(1, G.cheer + (h ? .5 : .15));
+  if (!open && !tell && F.s !== 'strike') { F.guard = .32; sfx.block(); cast('guard', 0, .4); burst(at(foe, .2, .55), 3, 1.4, ['#ffffff']); if (h) { F.hp -= 3; KF.z.v -= 3; if (Math.random() < .35) { set(F, 'open', .8); F.hits = 3; say('破防！'); } } else if (++F.chain >= 3) { F.chain = 0; F.combo = 0; attack('jab', .72); } if (F.hp <= 0) knock(F); return; }
+  let d = (h ? 12 : open ? 4 : 3) * D.take; if (open && F.crit) d *= 1.25; F.hp -= d; P.landed++; F.chain = 0; G.stop = h ? .13 : .055; G.shake = h ? .2 : .07; const s = P.side; KF.y.v += s * (h ? 16 : 10); KF.r.v += s * (h ? 9 : 5); KF.p.v -= h ? 13 : 4; KF.z.v -= h ? 5 : 1.6; F.dent = s; F.pain = .3; F.age = 0; F.hvy = h; KF.c.v += s * (h ? 34 : 19); KF.t.v += s * (h ? 26 : 9); KF.e.v += h ? 26 : 9; KF.b.v += h ? 24 : 11; KF.w.v += s * (h ? 22 : 11); if (h) { G.slow = .2; G.zoom = 1; } sfx.hit(h); cast(h && open && !capFly.on ? 'cap' : h ? 'heavy' : 'hit', h ? 1 : 0, h ? 1 : .5); if (F.hp < 25 && F.hp > 0 && !lowSaid) { lowSaid = true; cast('low', 2); } buzz(h ? 45 : 18); burst(at(foe, .05, .6), h ? 34 : 13, h ? 4.4 : 2.8, ['#ffffff', '#dfeeff'], h ? 1.6 : 1.1); G.cheer = Math.min(1, G.cheer + (h ? .5 : .15));
   if (h && tell) { set(F, 'open', 1); F.hits = 1; F.crit = false; say('打斷！'); } if (h && open && !capFly.on) popCap(s);
   if (open && ++F.hits >= 6) { set(F, 'recover', .45); KF.z.v -= 4; } if (F.hp <= 0) knock(F);
 }
-function attack(kind, q = 1) { F.kind = kind; F.side = Math.random() < .5 ? -1 : 1; const rage = F.hp < 50 || F.downs; set(F, 'tell', TELL[kind] * D.tell * q * (rage ? .84 : 1) + (rage && Math.random() < .25 ? .3 : 0)); sfx.tell(kind); }
+function attack(kind, q = 1) { F.kind = kind; F.side = Math.random() < .5 ? -1 : 1; const rage = F.hp < 50 || F.downs; set(F, 'tell', TELL[kind] * D.tell * q * (rage ? .84 : 1) + (rage && Math.random() < .25 ? .3 : 0)); sfx.tell(kind); if (CALL[kind]) say(CALL[kind], .7); cast(kind, kind === 'ball' ? 2 : CALL[kind] ? 1 : 0, kind === 'ball' ? 1 : CALL[kind] ? .8 : .35); }
 function impact() { // 對手的拳到了
   const dodging = P.s === 'dodge' && P.t > .03 && P.t < .44, k = F.kind, ballK = k === 'ball';
-  if (dodging) { const good = P.t < D.perf; F.crit = good; F.hits = 0; set(F, 'open', (good ? 1.65 : 1.25) * D.open); P.st = Math.min(100, P.st + (good ? 30 : 12)); if (good) { say('完美閃避！'); G.slow = .3; sfx.perfect(); P.perfect++; } else say('反擊！', .5); F.combo = 0; return; }
-  if (P.s === 'block' && !ballK) { P.hp -= HURT[k] * .2 * D.dmg; P.st = Math.max(0, P.st - 12); KP.z.v -= 3; sfx.block(); burst(at(dog, .1, -.5), 4, 1.5, ['#ffffff']); set(F, 'recover', .5); if (P.hp <= 0) knock(P); return; }
-  P.hp -= HURT[k] * D.dmg; G.stop = .09; G.shake = .24; G.hurt = 1; KP.y.v += F.side * 10; KP.p.v -= 9; KP.z.v -= 4; sfx.hit(ballK); buzz(70); burst(at(dog, .1, -.4), ballK ? 14 : 8, 3, ['#ffffff', '#dfeeff'], 1.2); set(P, 'hurt', .42); P.hold = false; P.buf = null; P.dent = F.side; P.pain = .4; set(F, 'recover', .55); if (P.hp <= 0) knock(P);
+  if (dodging) { const good = P.t < D.perf; F.crit = good; F.hits = 0; set(F, 'open', (good ? 1.65 : 1.25) * D.open * (k === 'belly' ? 1.2 : 1)); P.st = Math.min(100, P.st + (good ? 30 : 12)); cast(good ? 'perfect' : 'dodge', good ? 1 : 0, good ? .8 : .6); if (good) { say('完美閃避！'); G.slow = .3; sfx.perfect(); P.perfect++; } else say('反擊！', .5); F.combo = 0; return; }
+  const bel = k === 'belly'; cast(P.s === 'block' && !ballK ? 'block' : 'hurt', 0, .6); if (bel) { KF.b.v += 26; sfx.boing(); }
+  if (P.s === 'block' && !ballK) { P.hp -= HURT[k] * (bel ? .4 : .2) * D.dmg; P.st = Math.max(0, P.st - (bel ? 40 : 12)); KP.z.v -= bel ? 12 : 3; sfx.block(); burst(at(dog, .1, -.5), 4, 1.5, ['#ffffff']); set(F, 'recover', .5); if (P.hp <= 0) knock(P); return; }
+  P.hp -= HURT[k] * D.dmg; if (bel) KP.z.v -= 12; if (k === 'beard') { P.st = Math.max(0, P.st - 45); say('體力被吸走！', .7); } G.stop = .09; G.shake = .24; G.hurt = 1; KP.y.v += F.side * 10; KP.p.v -= 9; KP.z.v -= 4; sfx.hit(ballK || bel); buzz(70); burst(at(dog, .1, -.4), ballK ? 14 : 8, 3, ['#ffffff', '#dfeeff'], 1.2); set(P, 'hurt', .42); P.hold = false; P.buf = null; P.dent = F.side; P.pain = .4; set(F, 'recover', .55); if (P.hp <= 0) knock(P);
 }
-function knock(o) { o.hp = 0; o.downs++; set(o, 'down'); if (o === F) KF.b.v += 26; G.phase = 'down'; G.who = o; G.count = 0; G.countT = .9; G.mash = 0; G.slow = .9; G.shake = .32; P.hold = false; P.buf = null; sfx.fall(); sfx.cheer(); G.cheer = 1; if (o === F && !capFly.on) popCap(P.side); if (o === F) { P.t = Math.min(P.t, .2); } else if (F.s !== 'idle') set(F, 'idle'); if (o.downs > 1) { G.ko = 1.5; say('KO！', 1.6); } else say('倒地！', .9); }
-function rise(o, hp) { o.hp = hp; set(o, 'idle'); o.gap = 1; G.phase = 'play'; capFly.on = false; P.st = 100; if (P.s !== 'idle') set(P, 'idle'); set(F, 'idle'); F.gap = 1.1; say('繼續！', .7); sfx.bell(); }
-function start() { Object.assign(P, mk()); Object.assign(F, mk()); for (const K of [KP, KF]) for (const k in K) K[k].x = K[k].v = 0; Object.assign(G, { phase: 'play', paused: false, t: 0, stop: 0, slow: 0, shake: 0, hurt: 0, cheer: 0, ko: 0 }); F.gap = 1.7; capFly.on = false; say('開打！', 1); sfx.bell(2); ui(); }
+function knock(o) { o.hp = 0; o.downs++; set(o, 'down'); if (o === F) KF.b.v += 26; cast((o === F ? 'f' : 'p') + (o.downs > 1 ? 'ko' : 'down'), 3); G.phase = 'down'; G.who = o; G.count = 0; G.countT = .9; G.mash = 0; G.slow = .9; G.shake = .32; P.hold = false; P.buf = null; sfx.fall(); sfx.cheer(); G.cheer = 1; if (o === F && !capFly.on) popCap(P.side); if (o === F) { P.t = Math.min(P.t, .2); } else if (F.s !== 'idle') set(F, 'idle'); if (o.downs > 1) { G.ko = 1.5; say('KO！', 1.6); } else say('倒地！', .9); }
+function rise(o, hp) { o.hp = hp; set(o, 'idle'); o.gap = 1; G.phase = 'play'; capFly.on = false; cast(o === F ? 'frise' : 'prise', 3); lowSaid = false; P.st = 100; if (P.s !== 'idle') set(P, 'idle'); set(F, 'idle'); F.gap = 1.1; say('繼續！', .7); sfx.bell(); }
+function start() { Object.assign(P, mk()); Object.assign(F, mk()); for (const K of [KP, KF]) for (const k in K) K[k].x = K[k].v = 0; Object.assign(G, { phase: 'play', paused: false, t: 0, stop: 0, slow: 0, shake: 0, hurt: 0, cheer: 0, ko: 0 }); F.gap = 1.7; capFly.on = false; say('開打！', 1); castT = 0; lowSaid = tenSaid = false; cast('start', 1); sfx.bell(2); ui(); }
 function end(w) { G.phase = w; G.slow = 0; sfx.bell(3); if (w === 'win') sfx.cheer(); ui(); }
 const spring = () => ({ x: 0, v: 0 }), KP = { y: spring(), p: spring(), r: spring(), z: spring() }, KF = { y: spring(), p: spring(), r: spring(), z: spring(), c: spring(), t: spring(), e: spring(), a: spring(), b: spring(), w: spring() };
 const capFly = { on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0 }; function popCap(s) { Object.assign(capFly, { on: true, x: 0, y: 0, z: 0, vx: s * 2.4, vy: 5, vz: -1.6, r: 0 }); }
@@ -401,23 +435,24 @@ function step(dt) {
   if (G.phase === 'down') {
     if (G.ko > 0) { G.ko -= dt; if (G.ko <= 0) end(G.who === F ? 'win' : 'lose'); return; }
     if (G.who === P && G.mash < 1) G.mash = Math.max(0, G.mash - .14 * dt); G.countT -= dt;
-    if (G.countT <= 0) { G.count++; G.countT = .75; sfx.count(); say(G.count + '', .7); if (G.who === F && G.count >= 5) return rise(F, D.up); if (G.who === P && G.count >= 10) return end('lose'); }
+    if (G.countT <= 0) { G.count++; G.countT = .75; sfx.count(); say(G.count + '', .7); if (G.who === F && G.count < 5) cast('count', 3, 1, LINES.count[G.count - 1]); if (G.who === F && G.count >= 5) return rise(F, D.up); if (G.who === P && G.count >= 10) return end('lose'); }
     if (G.who === P && G.mash >= 1 && G.count >= 1) rise(P, 40); return;
   }
   if (G.phase !== 'play') return;
-  G.t += dt; if (G.t >= LEN) return end(P.hp > F.hp - (F.downs - P.downs) * 100 ? 'win' : 'lose');
+  G.t += dt; if (!tenSaid && G.t > LEN - 10) { tenSaid = true; cast('ten', 2); } if (G.t >= LEN) return end(P.hp > F.hp - (F.downs - P.downs) * 100 ? 'win' : 'lose');
   P.st = Math.min(100, P.st + (P.s === 'idle' ? 26 : P.s === 'block' ? 8 : 12) * dt);
   if (P.s === 'punch') { const h = P.heavy ? .4 : .1; if (!P.hit && P.t >= h) { P.hit = true; land(); } if (P.s === 'punch' && P.t > P.dur) set(P, 'idle'); }
   else if ((P.s === 'dodge' || P.s === 'hurt') && P.t > P.dur) set(P, 'idle'); if (G.phase !== 'play') return;
   if (P.buf) { P.bufT -= dt; const b = P.buf; if (P.bufT <= 0) P.buf = null; else { P.buf = null; const T0 = P.bufT; act(b); if (P.buf) P.bufT = T0; } }
   const rage = F.hp < 50 || F.downs;
-  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { const r = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : r < .58 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
+  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { const r = Math.random(); const n = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : G.t > 4 && n < .24 ? 'belly' : G.t > 4 && n < .48 ? 'beard' : n < .75 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
   else if (F.s === 'tell') { if (F.t >= F.dur) { set(F, 'strike', .34); sfx.whoosh(); } }
   else if (F.s === 'strike') { if (!F.hit && F.t >= (F.kind === 'ball' ? FLY : .11)) { F.hit = true; impact(); } }
   else if (F.t >= F.dur && F.s !== 'down') { const again = F.s === 'recover' && F.combo; set(F, 'idle'); F.gap = rnd(.55, 1.15) * D.gap * (rage ? .75 : 1); if (again) { F.combo = 0; attack(Math.random() < .5 ? 'jab' : 'hook', .85); } }
 }
 
 /* ---------- 動作 ---------- */
+const WH = { n: 0, y: 0, b: 0 }; // 鬍子鞭：長度、方向、彎度
 const DOWN = V(0, -1, 0), e1 = V(0, 0, 0), e2 = V(0, 0, 0), qi = new T.Quaternion();
 function ik(a, H, sx, off) { // 兩節手臂：給手的位置，算出肩膀和手肘
   const A = .5, B = .68, Sx = V(a.s * sx, -1.2, 0).add(off); a.sh.position.copy(Sx); const d3 = H.clone().sub(Sx); let d = d3.length(); const k = Math.max(1, d / (A + B) / .97); a.sh.scale.setScalar(k); d /= k; const u = d3.normalize(), c = clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1), pole = V(a.s * .8, -1, -.2); pole.addScaledVector(u, -pole.dot(u)).normalize();
@@ -449,14 +484,18 @@ function pose(dt) {
   const ha = -KP.y.x * .5 - AP.roll * .4 + Math.sin(G.clock * 5) * .06; hatS.v += (ha - hatS.a) * 120 * dt; hatS.v *= Math.exp(-6 * dt); hatS.a = clamp(hatS.a + hatS.v * dt, -.6, .6); hatTop.rotation.set(-KP.p.x * .5, 0, hatS.a);
   // 挑戰者（面向鏡頭）
   const s = F.side, i = s < 0 ? 0 : 1, o = 1 - i, rage = F.hp < 50 || F.downs; let q = { h: [V(-.36, -.62 - w, .8), V(.36, -.62 + w, .8)], x: Math.sin(G.clock * 1.7) * .12, nod: -.12, pitch: .05 }; r = 11; let glow = 0;
-  if (F.s === 'tell') { const k = clamp(ft / F.dur), sh2 = Math.sin(G.clock * 60) * .02 * k; glow = .35 + .65 * Math.abs(Math.sin(ft * 16)); if (F.kind === 'jab') { q.h[i].set(s * .8, -.45 + sh2, -.35); q.yaw = -s * .32; q.z = -.14; } if (F.kind === 'hook') { q.h[i].set(s * 1.35, -.35 + sh2, .05); q.yaw = -s * .6; q.roll = s * -.16; q.y = -.08; q.z = -.1; } if (F.kind === 'ball') { q.h = [V(-.62, .72 + sh2, .2), V(.62, .72 + sh2, .2)]; q.pitch = -.3; q.z = -.3; q.mouth = .3; } }
-  if (F.s === 'strike') { r = 26; q.fast = 40; if (F.kind === 'ball') { q.h = [V(-.3, -.3, 1.25), V(.3, -.3, 1.25)]; q.pitch = .5; q.mouth = .35; } else { q.h[i].set(F.kind === 'hook' ? -s * .25 : 0, -.42, 1.6); q.z = .62; q.x = -.5; q.pitch = .45; q.yaw = s * (F.kind === 'hook' ? .7 : .35); q.mouth = .2; } }
+  if (F.s === 'tell') { const k = clamp(ft / F.dur), sh2 = Math.sin(G.clock * 60) * .02 * k; glow = .35 + .65 * Math.abs(Math.sin(ft * 16)); if (F.kind === 'jab') { q.h[i].set(s * .8, -.45 + sh2, -.35); q.yaw = -s * .32; q.z = -.14; } if (F.kind === 'hook') { q.h[i].set(s * 1.35, -.35 + sh2, .05); q.yaw = -s * .6; q.roll = s * -.16; q.y = -.08; q.z = -.1; } if (F.kind === 'belly') { q.h = [V(-1.35, -.95 + sh2, -.35), V(1.35, -.95 - sh2, -.35)]; q.pitch = -.3; q.z = -.3; q.y = -.1; q.fast = 9; } if (F.kind === 'beard') { q.yaw = s * .5; q.turn = s * .35; q.z = -.12; } if (F.kind === 'ball') { q.h = [V(-.62, .72 + sh2, .2), V(.62, .72 + sh2, .2)]; q.pitch = -.3; q.z = -.3; q.mouth = .3; } }
+  if (F.s === 'strike') { r = 26; q.fast = 40; if (F.kind === 'ball') { q.h = [V(-.3, -.3, 1.25), V(.3, -.3, 1.25)]; q.pitch = .5; q.mouth = .35; } else if (F.kind === 'belly') { q.h = [V(-1.3, -.7, -.6), V(1.3, -.7, -.6)]; q.pitch = -.32; q.z = .92; q.x = -.78; q.y = .12; } else if (F.kind === 'beard') { q.yaw = -s * .45; q.turn = -s * .4; q.z = .4; q.x = -.55; q.pitch = .25; } else { q.h[i].set(F.kind === 'hook' ? -s * .25 : 0, -.42, 1.6); q.z = .62; q.x = -.5; q.pitch = .45; q.yaw = s * (F.kind === 'hook' ? .7 : .35); q.mouth = .2; } }
   if (F.s === 'open') { q.h = [V(-1.2, -1.75 + w, .62), V(1.2, -1.75 - w, .62)]; q.tilt = Math.sin(G.clock * 6) * .14; q.x = Math.sin(G.clock * 4) * .08; q.pitch = .22; q.mouth = .16; q.z = .12; }
   if (F.guard > 0) { q.h = [V(-.18, -.2, .95), V(.18, -.2, .95)]; q.fast = 40; } if (F.s === 'recover') { q.pitch = .15; }
   if (F.s === 'down') q.h = [V(-1.1, -.6, .1), V(1.1, -.6, .1)]; if (lost) { const c = Math.abs(Math.sin(G.clock * 6)); q.h = [V(-1.15, .35 + c * .1, 0), V(1.15, .35 + c * .1, 0)]; q.y = c * .08; q.mouth = .25; }
-  rig(MF, AF, q, KF, dt, r, F); { const k = F.s === 'down' ? .4 : 1; RV.BM[4] = clamp(KF.b.x + Math.sin(G.clock * 10 + 3.4) * .1 * k, -1.1, 1.1); RV.BM[5] = clamp(KF.w.x, -1.1, 1.1); } foe.visible = !menu; RV.teeth.visible = RV.jaw.rotation.x > .05; RV.jaw.position.y = JY + .075 * (1 - smooth(.02, .1, RV.jaw.rotation.x)); RV.jaw.position.x *= .6;
+  rig(MF, AF, q, KF, dt, r, F); { const k = F.s === 'down' ? .4 : 1; RV.BM[4] = clamp(KF.b.x + Math.sin(G.clock * 10 + 3.4) * .1 * k, -1.1, 1.1); RV.BM[5] = clamp(KF.w.x, -1.1, 1.1);
+    const be = F.kind === 'belly', bd = F.kind === 'beard', tl = F.s === 'tell', sk = F.s === 'strike', tk = clamp(ft / F.dur); // 肚子吹氣、鬍子伸長
+    RV.BM[6] = damp(RV.BM[6], be && tl ? tk * 1.15 + Math.sin(G.clock * 45) * .06 * tk : be && sk ? (ft < .14 ? 1.35 : .3) : 0, sk ? 30 : 14, dt);
+    WH.n = damp(WH.n, bd && tl ? .3 + .85 * tk : bd && sk ? 1.45 : 0, sk ? 34 : 13, dt); const sw = sk ? clamp(ft / .28) : 0; WH.y = damp(WH.y, bd && (tl || sk) ? s * (1.6 - 2.9 * sw) : 0, sk ? 60 : 12, dt); WH.b = damp(WH.b, bd && sk ? s * .5 : bd && tl ? s * -.25 + Math.sin(G.clock * 16) * .16 : 0, 18, dt);
+    RV.whip.forEach((g, n) => { if (!n) { g.visible = WH.n > .06; g.scale.set(.5 + WH.n * .55, Math.max(.05, WH.n), .5 + WH.n * .55); g.rotation.set(-1.5, WH.y, 0); } else g.rotation.z = WH.b; }); } foe.visible = !menu; RV.teeth.visible = RV.jaw.rotation.x > .05; RV.jaw.position.y = JY + .075 * (1 - smooth(.02, .1, RV.jaw.rotation.x)); RV.jaw.position.x *= .6;
   blink2 -= dt; if (blink2 < -.13) blink2 = rnd(1.8, 4); const sh3 = F.s === 'down' ? 1 : blink2 < 0 || F.pain > .1 ? 1 : F.s === 'open' ? .45 : rage || F.s === 'tell' ? .3 : .12; for (const e of RV.eyes) { e.lid.rotation.x = damp(e.lid.rotation.x, -1.3 + sh3 * 2.5, 26, dt); e.p.position.x = F.s === 'open' ? Math.sin(G.clock * 9) * .03 : 0; }
-  RV.arms.forEach((a, j) => { const on = F.s === 'tell' && F.kind !== 'ball' && j === i ? glow : 0; a.el.userData.m.color.copy(GB).lerp(GR, on); a.el.userData.m.emissive.setRGB(on * .3, 0, 0); a.el.userData.g.scale.setScalar(1 + on * .22); });
+  RV.arms.forEach((a, j) => { const on = F.s === 'tell' && (F.kind === 'jab' || F.kind === 'hook') && j === i ? glow : 0; a.el.userData.m.color.copy(GB).lerp(GR, on); a.el.userData.m.emissive.setRGB(on * .3, 0, 0); a.el.userData.g.scale.setScalar(1 + on * .22); });
   RV.capG.position.set(capFly.x, capFly.y, capFly.z); RV.capG.rotation.set(capFly.on ? capFly.r : 0, 0, capFly.on ? capFly.r * .4 : 0); if (!capFly.on) RV.capG.position.set(0, 0, 0);
   face(dt, won, lost);
   { const z = KF.a; z.v += ((capFly.on ? 1 : 0) - z.x) * 260 * dt; z.v *= Math.exp(-9 * dt); z.x = clamp(z.x + z.v * dt, 0, 1.4); RV.afro.visible = z.x > .05; RV.afro.scale.set(.75 + z.x * .25, Math.max(.05, z.x), .75 + z.x * .25); RV.afro.rotation.z = clamp(-KF.c.x * .3, -.35, .35);
@@ -467,18 +506,19 @@ function pose(dt) {
   O3.rotation.set(0, 0, 0); seats.forEach(([x, y, z, a, b, p], n) => { O3.position.set(x, y + (calm ? 0 : Math.abs(Math.sin(G.clock * (3 + G.cheer * 6) + p)) * (.05 + G.cheer * .4)), z); O3.scale.set(a, b, a); O3.updateMatrix(); crowd.setMatrixAt(n, O3.matrix); }); crowd.instanceMatrix.needsUpdate = true;
 }
 
-/* ---------- 挑戰者的表情 ----------
+/* ---------- ㄌㄅㄐ 的表情 ----------
    ang 眉毛(+兇 -八字) by 眉高 u/l 上下眼皮 open 嘴 grin 顴骨 pucker 嘟嘴 eye 眼睛大小 px/py 眼珠 cross 鬥雞眼 tg 舌頭長度 */
 const EX = { ang: 0, by: 0, u: .1, l: 0, open: 0, grin: 0, pucker: 0, eye: 1, px: 0, py: 0, cross: 0, tg: 0, wink: 0, asym: 0 };
 const MOOD = {
   idle: { ang: .28, u: .16, l: .1 }, tired: { ang: -.3, by: .03, u: .42, l: .12, open: .2, tg: .35 }, tell: { ang: .5, by: -.03, u: .28, l: .3, open: .1, grin: .8 }, ball: { ang: .45, by: .02, u: 0, open: .42, eye: 1.12 }, strike: { ang: .5, u: .2, l: .3, open: .34, grin: .6 },
+  puff: { ang: .45, by: .03, pucker: 1.2, eye: 1.2, u: -.05 },
   miss: { ang: -.32, by: .14, u: -.1, open: .36, pucker: 1, eye: 1.36 }, dazed: { ang: -.22, by: .05, u: .38, l: .1, open: .2, tg: .75, cross: 1, asym: 1 }, block: { ang: .1, by: -.05, u: .75, l: .5, grin: .8 },
   light: { ang: .15, by: .02, u: .2, l: .35, open: .26, grin: 1, wink: 1, eye: 1.05 }, pop: { ang: -.4, by: .2, u: -.2, open: .58, eye: 1.75, tg: 1.5, cross: .6 }, crush: { ang: .55, by: -.07, u: 1.05, l: .8, open: .12, grin: 1.3, pucker: .7 }, down: { ang: -.3, by: .06, u: .3, open: .3, tg: 1.15, cross: 1, asym: 1 }, happy: { ang: -.12, by: .08, u: .5, l: .75, open: .36, grin: 1.2 }
 };
 const halo = new T.Group(); S.add(halo); { const g = new T.ExtrudeGeometry(starShape, { depth: .35, bevelEnabled: false }), m = std('#ffc531', { emissive: '#a86a00', roughness: .35, metalness: .3 }); for (let i = 0; i < 5; i++) { const o = add(halo, g, m, 0, 0, 0, false); o.scale.setScalar(.085); } }
 function face(dt, won, lost) {
   const low = F.hp < 30, hit = F.age < (F.hvy ? .8 : .36); let m = low ? 'tired' : 'idle', k = 14;
-  if (F.s === 'tell') m = F.kind === 'ball' ? 'ball' : 'tell'; else if (F.s === 'strike') m = 'strike'; else if (F.s === 'open') m = F.t < .34 && F.hits === 0 ? 'miss' : 'dazed'; if (F.guard > 0) m = 'block'; if (F.s === 'down') m = 'down'; if (lost) m = 'happy';
+  if (F.s === 'tell') m = F.kind === 'ball' ? 'ball' : F.kind === 'belly' ? 'puff' : 'tell'; else if (F.s === 'strike') m = 'strike'; else if (F.s === 'open') m = F.t < .34 && F.hits === 0 ? 'miss' : 'dazed'; if (F.guard > 0) m = 'block'; if (F.s === 'down') m = 'down'; if (lost) m = 'happy';
   if (hit && !lost) { k = 34; m = F.hvy ? (F.age < .1 ? 'crush' : F.age < .5 ? 'pop' : m) : 'light'; } // 重拳：先整張臉皺起來，再眼睛舌頭一起彈出來
   const t = MOOD[m]; for (const q in EX) EX[q] = damp(EX[q], t[q] ?? (q === 'eye' ? 1 : 0), q === 'eye' && hit ? 45 : k, dt); const s = F.dent || 1, w = G.clock, jig = KF.c.x, dz = EX.cross;
   RV.HM[0] = clamp(-jig * 2.1, -2.3, 2) + EX.pucker * -.4; RV.HM[1] = clamp(jig * 2.1, -2.3, 2) + EX.pucker * -.4; RV.HM[2] = EX.grin; RV.HM[3] = EX.pucker;
@@ -518,7 +558,7 @@ function pause(p) { if (G.phase !== 'play' && G.phase !== 'down') return; G.paus
 
 /* ---------- 介面 ---------- */
 function ui() {
-  const p = G.phase, over = p === 'win' || p === 'lose', show = p === 'menu' || over || G.paused; $('panel').hidden = !show; $('hud').hidden = p === 'menu' || over; $('how').hidden = over; $('lv').hidden = G.paused; const rb = $('lv-' + level); if (rb) rb.checked = true; if (show) msgT = 0;
+  const p = G.phase, over = p === 'win' || p === 'lose', show = p === 'menu' || over || G.paused; $('panel').hidden = !show; $('hud').hidden = p === 'menu' || over; $('how').hidden = over; $('lv').hidden = G.paused; const rb = $('lv-' + level); if (rb) rb.checked = true; if (show && !G.paused) msgT = 0; $('cast').hidden = show; $('quote').hidden = G.paused; if (over) $('quote').textContent = draw(p, p === 'win' ? WIN : LOSE);
   if (over) { const ko = (p === 'win' ? F : P).downs > 1 || (p === 'win' ? F : P).hp <= 0; $('h').textContent = p === 'win' ? (ko ? 'KO 勝！' : '判定勝！') : ko ? '聖誕老人被擊倒了' : '判定落敗'; $('say').textContent = `${D.name}難度，打了 ${Math.round(G.t)} 秒，命中 ${P.landed} 拳，完美閃避 ${P.perfect} 次。`; $('go').textContent = '再打一場'; }
   else if (G.paused) { $('h').textContent = '暫停中'; $('say').textContent = `還剩 ${Math.ceil(LEN - G.t)} 秒。`; $('go').textContent = '繼續'; }
 }
@@ -526,18 +566,22 @@ for (const l in DIFF) $('lv-' + l).onchange = () => pick(l);
 $('go').onclick = () => { $('go').blur(); if (G.paused) pause(false); else start(); }; $('pause').onclick = () => pause(true); $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? '音效開' : '音效關'; $('snd').setAttribute('aria-pressed', sound); $('snd').blur(); };
 let tx = ''; function hud(dt) {
   const n = Math.max(0, Math.ceil(LEN - G.t)) + ''; if (n !== tx) $('time').textContent = tx = n; const b = (id, v) => { $(id).style.transform = `scaleX(${clamp(v / 100)})`; }; b('hp', P.hp); b('ohp', F.hp); b('st', P.st); $('hurt').style.opacity = G.phase === 'play' || G.phase === 'down' ? G.hurt * .8 : 0;
-  msgT = Math.max(0, msgT - dt); const m = $('msg'); if (G.phase === 'down' && G.who === P && !G.ko && !G.paused) { m.textContent = `${G.count || ''} 快點擊！ ${Math.round(G.mash * 100)}%`; m.style.opacity = 1; } else m.style.opacity = Math.min(1, msgT * 6);
+  castT = Math.max(0, castT - dt); if (G.phase === 'play' && !G.paused && castT <= 0 && (quiet += dt) > 2) cast('idle'); $('cast').style.opacity = castT > 0 ? 1 : 0; msgT = Math.max(0, msgT - dt); const m = $('msg'); if (G.phase === 'down' && G.who === P && !G.ko && !G.paused) { m.textContent = `${G.count || ''} 快點擊！ ${Math.round(G.mash * 100)}%`; m.style.opacity = 1; } else m.style.opacity = Math.min(1, msgT * 6);
 }
-let last = 0, fr = [], slow = 0, shown = 0;
+let last = 0, fr = [], slow = 0, shown = 0, trial = null, fixed = false, best = 0;
 function loop(now) {
   const ms = last ? now - last : 16; last = now; let dt = Math.min(ms / 1000, .05), raw = dt;
   if (!G.paused) { if (G.slow > 0) { G.slow -= dt; dt *= .3; } if (G.stop > 0) { G.stop -= raw; dt = 0; } for (let r = dt; r > 1e-6; r -= 1 / 120) step(Math.min(r, 1 / 120)); fu.wind.value += dt * 3; if (dt) pose(dt); }
   camera(raw); R.render(S, cam); hud(G.paused ? 0 : raw); if (ms < 500) fr.push(ms);
-  if (now - shown > 1000 && fr.length > 5) { const f = 1000 * fr.length / fr.reduce((a, b) => a + b); $('fps').textContent = `${Math.round(f)} fps，最慢 ${Math.round(Math.max(...fr))} ms`; fr = []; shown = now; slow = f < 40 ? slow + 1 : 0; if (slow > 2 && qi2 < 2) { slow = 0; quality(qi2 + 1); } }
+  if (now - shown > 1000 && fr.length > 5) { const f = 1000 * fr.length / fr.reduce((a, b) => a + b); $('fps').textContent = `${Math.round(f)} fps，最慢 ${Math.round(Math.max(...fr))} ms`; fr = []; shown = now; 
+    if (trial) { if (++trial.n > 2) { if (f < trial.f * 1.12) { quality(trial.q); fixed = true; } trial = null; slow = 0; } } // 減毛沒有變順，代表是省電模式限速，把毛還原
+    else if (!fixed) { slow = f < 40 ? slow + 1 : 0; best = slow > 1 ? Math.max(best, f) : 0; if (slow > 3 && qi2 < 2) { trial = { f: best, q: qi2, n: 0 }; quality(qi2 + 1); } } }
   requestAnimationFrame(loop);
 }
-window.game = { EX, pick, KF, G, P, F, D, act, step, start, attack, unblock }; // 測試用
-size(); addEventListener('resize', size); new ResizeObserver(size).observe(document.documentElement); pose(.016); ui(); $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop);
+window.game = { LINES, WIN, LOSE, cast, get q() { return qi2; }, EX, pick, KF, G, P, F, D, act, step, start, attack, unblock }; // 測試用
+size(); addEventListener('resize', size); new ResizeObserver(size).observe(document.documentElement); pose(.016); ui();
+{ const hid = [foe, RV.whip[0], RV.afro, RV.lick, ball, halo], was = hid.map(o => o.visible); hid.forEach(o => { o.visible = true; }); const cull = []; foe.traverse(o => { if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } }); camera(.016); R.render(S, cam); cull.forEach(o => { o.frustumCulled = true; }); hid.forEach((o, i) => { o.visible = was[i]; }); } // 先畫一次，開打後才不會頓
+ $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop);
 }
 </script>
 </body>
