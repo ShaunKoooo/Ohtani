@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 .pill{pointer-events:auto;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff6e2d9;color:var(--ink);white-space:nowrap}
 #msg{position:absolute;inset:25% 12px auto;text-align:center;font-size:clamp(36px,12vmin,64px);line-height:1.05;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
 #cast{position:absolute;inset:auto 14px calc(28px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:min(460px,calc(100% - 28px));display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:14px;background:#050b0be0;font-size:17px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}#cast b{flex:none;font-weight:400;font-size:14px;padding:3px 8px;border-radius:8px;background:var(--red)}
+#heavy{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:76px;height:76px;margin-left:-38px;padding:0;border:3px solid var(--paper);border-radius:50%;background:var(--gold);color:var(--ink);font-size:20px;touch-action:none}#heavy:active{background:var(--paper)}@media(pointer:coarse){#heavy{display:block}}
 #panel{position:absolute;inset:auto 0 0;background:var(--teal);padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px))}
 h1{font-weight:400;font-size:clamp(32px,8vmin,44px);line-height:1.05;margin:0 0 6px}#panel p{margin:0 0 10px}
 #quote{font-size:18px;color:#ffd984}#stats{font-size:13px;font-variant-numeric:tabular-nums}
@@ -45,9 +46,9 @@ fieldset{border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;align-items:cen
 <canvas id="film" width="496" height="864" aria-label="拳擊擂台"></canvas><div id="dark"></div><canvas id="fx"></canvas><div id="hurt"></div>
 <div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>鬍子小哥<div class="bar r"><i id="ohp"></i></div></div></div>
 <div class="btns"><button class="pill" id="snd" aria-pressed="true">音效開</button><button class="pill" id="pause">暫停</button></div></div>
-<div id="msg" aria-live="polite"></div><div id="cast"><b>主播</b><span id="line"></span></div>
+<div id="msg" aria-live="polite"></div><button id="heavy" tabindex="-1" hidden>重拳</button><div id="cast"><b>主播</b><span id="line"></span></div>
 <div id="panel"><h1 id="h">暴揍鬍子小哥</h1><p id="quote">說好週五給，今天又週一了。訊息不回，只好上擂台問。</p><p id="say">看懂他的預備動作，閃開後他會頭暈，那就是你的機會。</p>
-<table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了「已讀」）</td><td>S</td></tr></table>
+<table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑，或點「重拳」</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了「已讀」）</td><td>S</td></tr></table>
 <fieldset id="lv"><legend>難度</legend><input type="radio" name="lv" id="lv-easy"><label for="lv-easy">簡單</label><input type="radio" name="lv" id="lv-normal"><label for="lv-normal">中等</label><input type="radio" name="lv" id="lv-hard"><label for="lv-hard">困難</label></fieldset>
 <p id="stats" hidden></p>
 <button id="go" disabled>載入中…</button></div>
@@ -296,22 +297,24 @@ function front(dt, raw) {
 }
 
 /* ---------- 操作 ---------- */
+const touch = matchMedia('(pointer: coarse)'); stage.addEventListener('touchmove', e => { if (!e.target.closest('#panel')) e.preventDefault(); }, { passive: false });
 const ptr = new Map();
-stage.addEventListener('pointerdown', e => { if (e.target.closest('button,#panel') || G.paused || (e.pointerType === 'mouse' && e.button)) return; e.preventDefault(); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, used: false }); });
+stage.addEventListener('pointerdown', e => { const big = !!e.target.closest('#heavy'); if ((!big && e.target.closest('button,#panel')) || G.paused || (e.pointerType === 'mouse' && e.button)) return; e.preventDefault(); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, used: false, big }); });
 addEventListener('pointermove', e => { const s = ptr.get(e.pointerId); if (!s || s.used) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.hypot(dx, dy) < 24) return; s.used = true; if (Math.abs(dx) > Math.abs(dy)) act(dx < 0 ? 'dl' : 'dr'); else if (dy < 0) act('heavy'); else { s.block = true; act('block'); } });
-const lift = e => { const s = ptr.get(e.pointerId); if (!s) return; ptr.delete(e.pointerId); if (s.block) return unblock(); if (!s.used && e.type === 'pointerup') { const r = stage.getBoundingClientRect(); act(s.x < r.left + r.width / 2 ? 'pl' : 'pr'); } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+const lift = e => { const s = ptr.get(e.pointerId); if (!s) return; ptr.delete(e.pointerId); if (s.block) return unblock(); if (!s.used && e.type === 'pointerup') { const r = stage.getBoundingClientRect(); act(s.big ? 'heavy' : s.x < r.left + r.width / 2 ? 'pl' : 'pr'); } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 function unblock() { P.hold = false; if (P.s === 'block') set(P, 'idle'); if (P.buf === 'block') P.buf = null; }
 const KEY = { KeyJ: 'pl', KeyK: 'pr', KeyZ: 'pl', KeyX: 'pr', KeyA: 'dl', ArrowLeft: 'dl', KeyD: 'dr', ArrowRight: 'dr', KeyW: 'heavy', ArrowUp: 'heavy', KeyS: 'block', ArrowDown: 'block' };
 addEventListener('keydown', e => { const live = G.phase === 'play' || G.phase === 'down'; if ((e.code === 'Escape' || e.code === 'KeyP') && live) return pause(!G.paused); const a = KEY[e.code]; if (!a || e.repeat || G.paused || !live) return; e.preventDefault(); act(a); });
 addEventListener('keyup', e => { if (KEY[e.code] === 'block') unblock(); });
 addEventListener('contextmenu', e => e.preventDefault());
 function pause(p) { if ((G.phase !== 'play' && G.phase !== 'down') || G.paused === p) return; G.paused = p; ptr.clear(); unblock(); const v = CLIPS[cur].v; if (p) v.pause(); else { wake(); if (!over()) v.play().catch(() => {}); } ui(); }
-addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); else if (!G.paused && LOOP[cur]) CLIPS[cur].v?.play().catch(() => {}); });
+addEventListener('blur', () => { if (!touch.matches) pause(true); }); // 手機從底部上滑會短暫失焦，不能算暫停；真的離開由下面處理
+ document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); else if (!G.paused && LOOP[cur]) CLIPS[cur].v?.play().catch(() => {}); });
 
 /* ---------- 介面 ---------- */
 let frames = 0, slowN = 0;
 function ui() {
-  const p = G.phase, done = p === 'win' || p === 'lose', open = p === 'menu' || done || G.paused; $('panel').hidden = !open; $('hud').hidden = p === 'menu' || done; $('how').hidden = done; $('lv').hidden = G.paused; $('lv-' + level).checked = true; if (open && !G.paused) msgT = 0; $('cast').hidden = open; $('quote').hidden = G.paused; $('stats').hidden = !done;
+  const p = G.phase, done = p === 'win' || p === 'lose', open = p === 'menu' || done || G.paused; $('panel').hidden = !open; $('hud').hidden = p === 'menu' || done; $('how').hidden = done; $('lv').hidden = G.paused; $('lv-' + level).checked = true; if (open && !G.paused) msgT = 0; $('cast').hidden = open; $('heavy').hidden = open; $('quote').hidden = G.paused; $('stats').hidden = !done;
   if (done) {
     $('quote').textContent = draw(p, p === 'win' ? WIN : LOSE); const lost = p === 'win' ? F : P, ko = lost.downs > 1 || lost.hp <= 0; $('h').textContent = p === 'win' ? (ko ? 'KO 勝！' : '判定勝！') : ko ? '聖誕老人被擊倒了' : '判定落敗';
     $('say').textContent = `${D.name}難度，打了 ${Math.round(G.t)} 秒，命中 ${P.landed} 拳，完美閃避 ${P.perfect} 次。`; $('go').textContent = '再打一場';
