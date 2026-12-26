@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>暴揍鬍子小哥</title>
-<meta name="claude:search" content="A first-person boxing game in Traditional Chinese with realistic video footage. You are Santa Claus in red gloves, facing a fictional bald boxer with a long ginger beard and a big belly in a dark spotlit ring. Read his wind-up, dodge or block jabs, hooks, a belly bump, a beard whip and an unread-message bubble, then counter with left, right and heavy punches in a 60 second round. Three difficulty levels and live joke commentary. Taps and swipes on a phone, keys on a computer. Also: Punch-Out style game, Christmas game.">
+<meta name="claude:search" content="A first-person Christmas boxing game in Traditional Chinese with 3D cartoon video animation. You are Santa in red gloves with fluffy cuffs, facing an invented chibi boxer with huge curly black hair full of string lights, a bushy black beard and a round belly. He throws off his robe, dodges and taunts you. Dodge or block jabs, hooks, a belly bump, a beard whip and an unread-message bubble, then counter in a 60 second round. Three difficulty levels, live joke commentary, taps and swipes or keys. Also: Punch-Out style game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{margin:0;background:#050b0b;color:var(--paper);font:16px/1.45 Huninn,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #stage{position:fixed;inset:0;margin:auto;max-width:calc(100vh * .64);max-width:calc(100dvh * .64);overflow:hidden;touch-action:none;background:#07100f}
-#film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);will-change:transform}
+#film{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);will-change:transform}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #vids{position:absolute;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none}#vids video{position:absolute;width:2px;height:2px}
 #hurt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#d8372ccc);opacity:0}
@@ -28,7 +28,7 @@ body{margin:0;background:#050b0b;color:var(--paper);font:16px/1.45 Huninn,"PingF
 .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pill{pointer-events:auto;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff6e2d9;color:var(--ink);white-space:nowrap}
-#msg{position:absolute;inset:25% 12px auto;text-align:center;font-size:clamp(36px,12vmin,64px);line-height:1.05;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#msg{position:absolute;inset:15% 12px auto;text-align:center;font-size:clamp(36px,12vmin,64px);line-height:1.05;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
 #cast{position:absolute;inset:auto 14px calc(28px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:min(460px,calc(100% - 28px));display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:14px;background:#050b0be0;font-size:17px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}#cast b{flex:none;font-weight:400;font-size:14px;padding:3px 8px;border-radius:8px;background:var(--red)}
 #heavy{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:76px;height:76px;margin-left:-38px;padding:0;border:3px solid var(--paper);border-radius:50%;background:var(--gold);color:var(--ink);font-size:20px;touch-action:none}#heavy:active{background:var(--paper)}@media(pointer:coarse){#heavy{display:block}}
 #panel{position:absolute;inset:auto 0 0;background:var(--teal);padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px))}
@@ -47,7 +47,7 @@ fieldset{border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;align-items:cen
 <div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>鬍子小哥<div class="bar r"><i id="ohp"></i></div></div></div>
 <div class="btns"><button class="pill" id="snd" aria-pressed="true">音效開</button><button class="pill" id="pause">暫停</button></div></div>
 <div id="msg" aria-live="polite"></div><button id="heavy" tabindex="-1" hidden>重拳</button><div id="cast"><b>主播</b><span id="line"></span></div>
-<div id="panel"><h1 id="h">暴揍鬍子小哥</h1><p id="quote">說好週五給，今天又週一了。訊息不回，只好上擂台問。</p><p id="say">看懂他的預備動作，閃開後他會頭暈，那就是你的機會。</p>
+<div id="panel"><h1 id="h">暴揍鬍子小哥</h1><p id="quote">說好聖誕節前給，今天都幾號了。訊息不回，只好上擂台問。</p><p id="say">看懂他的預備動作，閃開後他會頭暈。他嘲諷你的時候沒防備，儘管打。</p>
 <table id="how"><tr><td>出拳</td><td>點左半邊、右半邊</td><td>J、K</td></tr><tr><td>閃躲</td><td>左滑、右滑</td><td>A、D</td></tr><tr><td>重拳</td><td>上滑，或點「重拳」</td><td>W</td></tr><tr><td>防禦</td><td>下滑按住（擋不了「已讀」）</td><td>S</td></tr></table>
 <fieldset id="lv"><legend>難度</legend><input type="radio" name="lv" id="lv-easy"><label for="lv-easy">簡單</label><input type="radio" name="lv" id="lv-normal"><label for="lv-normal">中等</label><input type="radio" name="lv" id="lv-hard"><label for="lv-hard">困難</label></fieldset>
 <p id="stats" hidden></p>
@@ -72,16 +72,19 @@ const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
 
 /* ---------- 影片：每個動作一支，畫到同一張畫布上 ---------- */
 // hit：影片播到第幾秒是擊中的瞬間
-const CLIPS = { idle: {}, jab: { hit: .625 }, hook: { hit: 1.12 }, belly: { hit: 1.297 }, beard: { hit: 1.255 }, lightA: {}, lightB: {}, heavy: {}, dizzy: {}, fall: {}, rise: {} };
-const LOOP = { idle: 1, dizzy: 1 }, HITS = { lightA: 1, lightB: 1, heavy: 1 };
+const CLIPS = { intro: {}, taunt: {}, dodge: {}, idle: {}, jab: { hit: .667 }, hook: { hit: .869 }, belly: { hit: 1.09 }, beard: { hit: 1.295 }, lightA: {}, lightB: {}, heavy: {}, dizzy: {}, fall: {}, rise: {} };
+const LOOP = { idle: 1, dizzy: 1 }, HITS = { lightA: 1, lightB: 1, heavy: 1 }, MOCK = { taunt: 1, dodge: 1 };
+// 影片播到這幾秒時的音效：甩袍子、碰拳、拍屁股、拍肚子
+const CUES = { intro: [[.72, 'whoosh'], [2.2, 'block']], taunt: [[.78, 'block'], [1.2, 'block'], [1.86, 'boing'], [2.1, 'boing']], dodge: [[.05, 'whoosh'], [.4, 'boing']] }; let cue = 0;
+function cues() { const l = CUES[cur]; while (l && cue < l.length && CLIPS[cur].v.currentTime >= l[cue][0] && !CLIPS[cur].v.seeking) sfx[l[cue++][1]](); }
 const snap = document.createElement('canvas'); snap.width = film.width; snap.height = film.height; const sg = snap.getContext('2d', { alpha: false });
-let cur = 'idle', base = 1, fade = 0, fadeLen = .1, fresh = true, shownAt = 0, delays = [], setRate = 1;
+let cur = 'intro', base = 1, fade = 0, fadeLen = .1, fresh = true, shownAt = 0, delays = [], setRate = 1;
 function speed(r) { r = clamp(Math.round(r * 20) / 20, .1, 3); if (r !== setRate) { setRate = r; CLIPS[cur].v.playbackRate = r; } }
 function show(name, rate = 1, f = .1) {
   const old = CLIPS[cur].v, v = CLIPS[name].v;
   sg.drawImage(film, 0, 0); fade = fadeLen = f; fresh = false; shownAt = performance.now();
   if (old !== v) { old.pause(); old.currentTime = 0; } else v.currentTime = 0; // 用完先倒回開頭，下次才能馬上播
-  cur = name; base = rate; setRate = 0; speed(rate); v.play().catch(() => {});
+  cur = name; cue = 0; base = rate; setRate = 0; speed(rate); v.play().catch(() => {});
 }
 function paint(dt) {
   const v = CLIPS[cur].v; if (!v) return;
@@ -91,7 +94,7 @@ function paint(dt) {
 const over = () => { const v = CLIPS[cur].v; return !LOOP[cur] && (v.ended || v.currentTime >= v.duration - .03); };
 
 /* ---------- 規則 ---------- */
-const LEN = 60, G = { phase: 'menu', paused: false, t: 0, clock: 0, stop: 0, slow: 0, shake: 0, hurt: 0, count: 0, countT: 0, mash: 0, who: null, zoom: 0, ko: 0 };
+const LEN = 60, G = { phase: 'menu', paused: false, t: 0, clock: 0, stop: 0, slow: 0, shake: 0, hurt: 0, count: 0, countT: 0, mash: 0, who: null, zoom: 0, ko: 0, mock: 0 };
 const mk = () => ({ hp: 100, st: 100, s: 'idle', t: 0, side: 1, dur: 0, hit: false, downs: 0, hold: false, buf: null, bufT: 0, chain: 0, kind: 'jab', gap: 1.4, hits: 0, guard: 0, landed: 0, perfect: 0, crit: false, combo: 0 });
 const P = mk(), F = mk(), D = {}, DIFF = { easy: { name: '簡單', tell: 1.3, gap: 1.35, dmg: .7, take: 1.15, perf: .28, open: 1.25, combo: .15, up: 30, ball: .16 }, normal: { name: '中等', tell: .95, gap: .85, dmg: 1.15, take: .85, perf: .2, open: 1, combo: .5, up: 45, ball: .27 }, hard: { name: '困難', tell: .74, gap: .55, dmg: 1.45, take: .7, perf: .16, open: .85, combo: .8, up: 60, ball: .32 } };
 let level = 'normal'; try { level = DIFF[localStorage.getItem('box-level')] ? localStorage.getItem('box-level') : level; } catch {}
@@ -102,6 +105,11 @@ let msgT = 0; function say(t, k = .75) { $('msg').textContent = t; msgT = k; }
 
 /* ---------- 主播 ---------- */
 const LINES = {
+  intro: ['鬍子小哥脫袍子了！交東西要是有這麼乾脆就好了！', '袍子甩出去了！跟你的訊息一樣，甩到看不見！', '登場動作排練了三個禮拜，正事一件都沒做！'],
+  taunt: ['他在拍屁股！快打他，他現在沒防備！', '嘲諷這麼認真，工作怎麼不這麼認真！', '他拍拍肚子，說你的事他都「記在肚子裡」！'],
+  miss: ['被他閃掉了！閃訊息練出來的！', '他閃開還裝麋鹿！趁現在打他！', '打空了！他閃責任也是這麼快！'],
+  caught: ['嘲諷到一半被打！這叫現世報！', '打中了！叫你再拍屁股！', '活該！這拳全場都想打！'],
+  missed: ['他嘲諷完了，你居然讓他嘲諷完！', '他很滿意自己的表演，這是他今年唯一的產出！'],
   start: ['鬍子小哥進場了！比預定時間晚了三天！', '比賽開始！鬍子小哥說他完全忘了今天有比賽！', '賽前傳訊息給鬍子小哥，到現在還沒回！'],
   jab: ['一記「啊我忘了」直拳！', '「下午給你」拳！是哪天下午？', '這拳很快，比他回訊息快多了！'],
   hook: ['「快好了」勾拳！上週也說快好了！', '「剩一點點」勾拳！剩的是百分之九十！', '側面飛來一記「我以為我做完了」！'],
@@ -109,7 +117,7 @@ const LINES = {
   belly: ['肚子頂過來了！裡面裝的都是沒做完的事！', '肚子鼓起來了！待辦清單也是這樣鼓的！'],
   beard: ['鬍子鞭！上次答應的時候還沒這麼長！', '鬍子甩過來了！等他回訊息等到長這麼長！'],
   hit: ['這拳是上週五的進度！', '這拳幫他設了鬧鐘！', '這拳叫「請問有更新嗎」！', '叮咚！您有一則未讀的拳頭！', '這拳打在鬍子上，還彈了一下！', '這拳是第三次提醒！', '打到他想起來為止！'],
-  heavy: ['重拳！他好像想起什麼了……又忘了！', '這一拳，等於 99 則未讀訊息！', '眼睛都凸出來了！終於看到訊息了嗎！', '重拳！未完成事項震出來三件！', '鬍子都打歪了！藏在裡面的待辦清單掉出來了！'],
+  heavy: ['重拳！他好像想起什麼了……又忘了！', '這一拳，等於 99 則未讀訊息！', '眼睛都轉圈圈了！比載入中還久！', '重拳！未完成事項震出來三件！', '頭髮裡的聖誕吊飾掉滿地！待辦清單也一起掉出來了！'],
   perfect: ['完美閃避！跟他閃訊息一樣熟練！', '漂亮！這個反應速度，鬍子小哥該學學！'],
   dodge: ['閃開了！他這拳也沒做完！', '打空了！他忘記瞄準！'],
   guard: ['被擋下來了！他開了勿擾模式！', '沒打中！鬍子小哥目前不在線上！', '擋住了！他說「等我忙完」！'],
@@ -131,6 +139,7 @@ function cast(k, pri = 0, chance = 1, line) { if ((castT > (pri ? 1.5 : 0) && pr
 
 /* ---------- 攻防 ---------- */
 function act(a) { // 玩家輸入
+  if (G.phase === 'intro') { if (G.clock - G.from > .25) fight(); return; }
   if (G.phase === 'down' && G.who === P) { G.mash = Math.min(1, G.mash + .1); return; } if (G.phase !== 'play') return;
   if (P.s === 'block' && a !== 'block') { P.hold = false; set(P, 'idle'); }
   const busy = P.s === 'punch' ? P.t < (P.heavy ? .62 : .2) : P.s === 'dodge' ? P.t < .36 : P.s === 'hurt' ? P.t < .3 : false;
@@ -145,21 +154,27 @@ function contact(s, pow, d) { // 拳頭碰到他：整個人被打歪、閃一�
   const [x, y] = P.aim || face(); kick.x = -s * .05 * pow; kick.r = -s * 2.3 * pow; Object.assign(flash, { t: .13, x, y, p: pow }); if (d) pops.push({ x: x + s * VW * .16, y: y - VH * .05, t: .7, big: pow > 1.2, n: Math.round(d) });
 }
 function land() { // 玩家的拳到了
-  const h = P.heavy, open = F.s === 'open', tell = F.s === 'tell', s = P.side; if (F.s === 'down') return;
-  if (!open && !tell && F.s !== 'strike') { // 被他擋下
+  const h = P.heavy, open = F.s === 'open', tell = F.s === 'tell', s = P.side; let free = F.s === 'taunt'; if (F.s === 'down') return;
+  if (free && F.kind === 'dodge' && F.t < .5) return; // 還在閃，打不到
+  if (!open && !tell && !free && F.s !== 'strike' && G.t > 3 && G.t > G.mock && Math.random() < (h ? .5 : .3)) { mock('dodge'); return; }
+  if (!open && !tell && !free && F.s !== 'strike') { // 被他擋下
     F.guard = .32; contact(s, .45, 0); G.stop = .05; if (msgT <= 0) say('被擋住', .35); sfx.block(); cast('guard', 0, .4); spark(5, 1, '#ffffff'); G.shake = .06;
     if (h) { F.hp -= 3; if (Math.random() < .35) { set(F, 'open', .8); F.hits = 3; F.crit = false; say('破防！'); show('heavy', 1, .06); } }
     else if (++F.chain >= 3) { F.chain = 0; F.combo = 0; attack('jab', .72); }
     if (F.hp <= 0) knock(F); return;
   }
-  let d = (h ? 12 : open ? 4 : 3) * D.take; if (open && F.crit) d *= 1.25;
+  let d = (h ? 12 : open ? 4 : 3) * D.take; if (open && F.crit) d *= 1.25; if (free) d *= 1.6; // 嘲諷時沒防備
   F.hp -= d; P.landed++; F.chain = 0; contact(s, h ? 1.7 : 1, d); G.stop = h ? .17 : .085; G.shake = h ? .26 : .13; G.zoom = h ? 1 : .35; if (h) G.slow = .2;
   sfx.hit(h); buzz(h ? 45 : 18); spark(h ? 34 : 14, h ? 1.7 : 1, '#e8f3ff', s); cast(h ? 'heavy' : 'hit', h ? 1 : 0, h ? 1 : .5);
   if (F.hp < 25 && F.hp > 0 && !lowSaid) { lowSaid = true; cast('low', 2); }
-  if (h && (tell || open)) show('heavy', 1.1, .012); else if (open) show(s < 0 ? 'lightA' : 'lightB', 1.15, .012);
+  if (h && (tell || open || free)) show('heavy', 1.1, .012); else if (open || free) show(s < 0 ? 'lightA' : 'lightB', 1.15, .012);
+  if (free) { set(F, 'open', 1.1 * D.open); F.hits = 1; F.crit = true; say('活該！'); cast('caught', 2); }
   if (h && tell) { set(F, 'open', 1); F.hits = 1; F.crit = false; bubble.on = false; say('打斷！'); }
   if (open && ++F.hits >= 6) set(F, 'recover', .45);
   if (F.hp <= 0) knock(F);
+}
+function mock(kind) { // 嘲諷：這時候他沒防備，打得到就賺到
+  F.kind = kind; F.combo = 0; F.chain = 0; set(F, 'taunt', kind === 'dodge' ? 2.15 : 2.95); G.mock = G.t + 9; show(kind, 1, kind === 'dodge' ? .03 : .1); cast(kind === 'dodge' ? 'miss' : 'taunt', 2); if (kind === 'dodge') say('閃～', .5);
 }
 function attack(kind, q = 1) {
   F.kind = kind; F.side = Math.random() < .5 ? -1 : 1; const rage = F.hp < 50 || F.downs;
@@ -183,9 +198,10 @@ function knock(o) {
   if (o === F) { P.t = Math.min(P.t, .2); show('fall', 1.15, .05); } else { G.countT = .9; if (F.s !== 'idle') set(F, 'idle'); }
   if (o.downs > 1) { G.ko = o === F ? 2.3 : 1.6; say('KO！', 1.6); } else say('倒地！', .9);
 }
-function rise(o, hp) { o.hp = hp; set(o, 'idle'); G.phase = 'play'; cast(o === F ? 'frise' : 'prise', 3); lowSaid = false; P.st = 100; if (P.s !== 'idle') set(P, 'idle'); set(F, 'idle'); F.gap = 1.1; if (o === F) show('rise', 1, .1); say('繼續！', .7); sfx.bell(); }
-function start() { Object.assign(P, mk()); Object.assign(F, mk()); Object.assign(G, { phase: 'play', paused: false, t: 0, stop: 0, slow: 0, shake: 0, hurt: 0, ko: 0, zoom: 0 }); F.gap = 1.7; bubble.on = false; delays = []; frames = slowN = 0; if (cur !== 'idle') show('idle', 1, .2); say('開打！', 1); castT = 0; lowSaid = tenSaid = false; cast('start', 1); sfx.bell(2); ui(); }
-function end(w) { G.phase = w; G.slow = 0; bubble.on = false; sfx.bell(3); if (w === 'win') { sfx.cheer(); if (cur !== 'fall') show('dizzy', 1, .15); } else if (cur !== 'idle') show('idle', 1, .15); ui(); }
+function rise(o, hp) { o.hp = hp; set(o, 'idle'); G.phase = 'play'; cast(o === F ? 'frise' : 'prise', 3); lowSaid = false; P.st = 100; if (P.s !== 'idle') set(P, 'idle'); set(F, 'idle'); F.gap = 1.1; if (MOCK[cur]) show('idle', 1, .1); if (o === F) show('rise', 1, .1); say('繼續！', .7); sfx.bell(); }
+function start() { Object.assign(P, mk()); Object.assign(F, mk()); Object.assign(G, { phase: 'intro', from: G.clock, mock: 0, paused: false, t: 0, stop: 0, slow: 0, shake: 0, hurt: 0, ko: 0, zoom: 0 }); F.gap = 1.7; bubble.on = false; delays = []; frames = slowN = 0; show('intro', 1, .15); castT = 0; lowSaid = tenSaid = false; cast('intro', 1); ui(); }
+function fight() { G.phase = 'play'; show('idle', 1, .12); say('開打！', 1); castT = 0; cast('start', 1); sfx.bell(2); ui(); } // 脫完袍子（或點一下跳過）才開始計時
+function end(w) { G.phase = w; G.slow = 0; bubble.on = false; sfx.bell(3); if (w === 'win') { sfx.cheer(); if (cur !== 'fall') show('dizzy', 1, .15); } else show('dodge', 1, .15); ui(); }
 
 function step(dt) {
   G.clock += dt; for (const o of [P, F]) { o.t += dt; o.guard = Math.max(0, o.guard - dt); }
@@ -195,6 +211,7 @@ function step(dt) {
     if (G.countT <= 0) { G.count++; G.countT = .75; sfx.count(); say(G.count + '', .7); if (G.who === F && G.count < 5) cast('count', 3, 1, LINES.count[G.count - 1]); if (G.who === F && G.count >= 5) return rise(F, D.up); if (G.who === P && G.count >= 10) return end('lose'); }
     if (G.who === P && G.mash >= 1 && G.count >= 1) rise(P, 40); return;
   }
+  if (G.phase === 'intro' && G.clock - G.from > 7) fight(); // 影片卡住也要能開打
   if (G.phase !== 'play') return;
   G.t += dt; if (!tenSaid && G.t > LEN - 10) { tenSaid = true; cast('ten', 2); }
   if (G.t >= LEN) return end(P.hp > F.hp - (F.downs - P.downs) * 100 ? 'win' : 'lose');
@@ -204,43 +221,45 @@ function step(dt) {
   if (G.phase !== 'play') return;
   if (P.buf) { P.bufT -= dt; const b = P.buf, left = P.bufT; P.buf = null; if (left > 0) { act(b); if (P.buf) P.bufT = left; } }
   const rage = F.hp < 50 || F.downs;
-  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { const r = Math.random(), n = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : G.t > 4 && n < .24 ? 'belly' : G.t > 4 && n < .48 ? 'beard' : n < .75 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
+  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { if (G.t > 6 && G.t > G.mock && G.t < LEN - 5 && Math.random() < .3) return mock('taunt'); const r = Math.random(), n = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : G.t > 4 && n < .24 ? 'belly' : G.t > 4 && n < .48 ? 'beard' : n < .75 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
   else if (F.s === 'tell') { if (F.t >= F.dur) { F.told = F.dur; set(F, 'strike', .34); bubble.go = true; sfx.whoosh(); } }
   else if (F.s === 'strike') { if (!F.hit && F.t >= (F.kind === 'ball' ? FLY : LAND)) { F.hit = true; impact(); } }
-  else if (F.t >= F.dur && F.s !== 'down') { const again = F.s === 'recover' && F.combo; set(F, 'idle'); F.gap = rnd(.55, 1.15) * D.gap * (rage ? .75 : 1); if (again) { F.combo = 0; attack(Math.random() < .5 ? 'jab' : 'hook', .85); } }
+  else if (F.t >= F.dur && F.s !== 'down') { if (F.s === 'taunt') cast('missed', 0, .5); const again = F.s === 'recover' && F.combo; set(F, 'idle'); F.gap = rnd(.55, 1.15) * D.gap * (rage ? .75 : 1); if (again) { F.combo = 0; attack(Math.random() < .5 ? 'jab' : 'hook', .85); } }
 }
 
 /* ---------- 對手畫面：跟著規則切換影片 ---------- */
 function direct() {
-  const atk = CLIPS[cur].hit;
+  const atk = CLIPS[cur].hit; cues();
+  if (G.phase === 'intro') { speed(1); if (over()) fight(); return; }
+  if (G.phase === 'lose') { if (over()) show(cur === 'dodge' ? 'taunt' : 'dodge', 1, .12); return; } // 他贏了就一直嘲諷
   if (G.phase === 'play') {
     if (F.kind === 'ball' && F.s === 'tell' && cur !== 'jab' && F.dur - F.t < .6) show('jab', 1, .1); // 丟訊息：快出手時才揮拳
     if (F.s === 'open' && atk && F.t > .14) show('dizzy', 1, .16);
     else if (F.s === 'open' && HITS[cur] && over()) show('dizzy', 1, .1);
     else if (F.s === 'open' && cur === 'idle') show('dizzy', 1, .12);
     else if (F.s !== 'open' && cur === 'dizzy') show('idle', 1, .15);
-    else if ((F.s === 'idle' || F.s === 'recover') && over()) show('idle', 1, .14);
+    else if ((F.s === 'idle' || F.s === 'recover' || F.s === 'taunt') && over()) show('idle', 1, .14);
     // 規則和影片對時：影片慢了就播快一點，快了就播慢一點
     let k = 1; if (atk && F.kind === cur && (F.s === 'tell' || (F.s === 'strike' && !F.hit))) { const t = F.s === 'tell' ? F.t : F.told + F.t, want = t * base; k = clamp(1 + (want - CLIPS[cur].v.currentTime) * 5, .6, 1.7); }
     speed(base * k * (G.slow > 0 ? .3 : 1));
-  } else if (G.phase === 'down') { speed(base * (G.slow > 0 ? .45 : 1)); if (G.who === P && cur !== 'idle' && over()) show('idle', 1, .15); if (G.who === P && cur === 'dizzy') show('idle', 1, .15); }
+  } else if (G.phase === 'down') { speed(base * (G.slow > 0 ? .45 : 1)); if (G.who === P && (over() || cur === 'dizzy' || cur === 'idle')) show(cur === 'taunt' ? 'dodge' : 'taunt', 1, .12); }
 }
 
 /* ---------- 他的頭在哪（每支影片每秒 12 格，先算好的） ---------- */
-const HEAD = {"idle":[[0.474,0.352],[0.487,0.333],[0.51,0.315],[0.528,0.319],[0.545,0.343],[0.552,0.343],[0.533,0.333],[0.516,0.324],[0.495,0.333],[0.486,0.347],[0.491,0.338],[0.511,0.338],[0.535,0.343],[0.542,0.347],[0.526,0.333],[0.51,0.333],[0.484,0.347],[0.477,0.352],[0.489,0.333],[0.51,0.319],[0.528,0.324],[0.545,0.343],[0.55,0.347],[0.532,0.329],[0.519,0.324],[0.496,0.338],[0.484,0.347],[0.493,0.343],[0.511,0.338],[0.535,0.347],[0.542,0.343],[0.526,0.333],[0.51,0.333],[0.485,0.343],[0.476,0.352],[0.49,0.333],[0.512,0.319],[0.529,0.324],[0.545,0.343],[0.55,0.347],[0.533,0.333],[0.516,0.324],[0.493,0.338],[0.485,0.347],[0.492,0.343],[0.51,0.338],[0.534,0.343],[0.54,0.347],[0.524,0.333],[0.51,0.333],[0.484,0.352]],"jab":[[0.491,0.333],[0.471,0.338],[0.463,0.343],[0.462,0.347],[0.479,0.356],[0.52,0.356],[0.638,0.333],[0.69,0.329],[0.717,0.329],[0.713,0.324],[0.683,0.324],[0.64,0.315],[0.576,0.324]],"hook":[[0.465,0.366],[0.443,0.375],[0.425,0.38],[0.397,0.394],[0.389,0.398],[0.383,0.403],[0.4,0.403],[0.456,0.389],[0.529,0.366],[0.601,0.361],[0.688,0.352],[0.738,0.347],[0.74,0.352],[0.74,0.361],[0.3,0.42],[0.707,0.356],[0.74,0.352],[0.703,0.343],[0.641,0.343],[0.569,0.343],[0.524,0.352],[0.508,0.352]],"belly":[[0.486,0.347],[0.503,0.347],[0.523,0.343],[0.548,0.338],[0.561,0.338],[0.591,0.343],[0.597,0.338],[0.593,0.343],[0.595,0.347],[0.58,0.343],[0.535,0.347],[0.524,0.352],[0.553,0.306],[0.561,0.3],[0.541,0.3],[0.496,0.3],[0.478,0.3],[0.483,0.3],[0.498,0.3],[0.508,0.3],[0.52,0.3],[0.52,0.3],[0.499,0.3],[0.483,0.3],[0.477,0.37]],"beard":[[0.487,0.366],[0.507,0.38],[0.585,0.38],[0.654,0.375],[0.699,0.375],[0.725,0.375],[0.729,0.38],[0.705,0.384],[0.59,0.38],[0.706,0.352],[0.74,0.329],[0.74,0.31],[0.74,0.301],[0.74,0.301],[0.74,0.3],[0.616,0.3],[0.74,0.3],[0.434,0.3],[0.3,0.3],[0.3,0.38],[0.51,0.361],[0.716,0.319],[0.488,0.343],[0.489,0.347]],"lightA":[[0.566,0.333],[0.628,0.338],[0.649,0.347],[0.652,0.352],[0.641,0.356],[0.613,0.361],[0.563,0.37]],"lightB":[[0.511,0.352],[0.473,0.366],[0.462,0.38],[0.462,0.38],[0.453,0.384],[0.437,0.389],[0.419,0.389],[0.397,0.384],[0.384,0.38]],"heavy":[[0.513,0.347],[0.615,0.333],[0.641,0.338],[0.655,0.347],[0.65,0.356],[0.637,0.361],[0.598,0.361],[0.536,0.361],[0.484,0.352],[0.434,0.352],[0.411,0.361],[0.427,0.366],[0.48,0.366],[0.571,0.356],[0.656,0.352],[0.703,0.356]],"dizzy":[[0.486,0.347],[0.439,0.352],[0.427,0.356],[0.493,0.356],[0.539,0.352],[0.623,0.352],[0.666,0.347],[0.668,0.352],[0.59,0.343],[0.567,0.343],[0.461,0.343],[0.422,0.347],[0.419,0.347],[0.422,0.347],[0.449,0.343],[0.503,0.338],[0.585,0.347],[0.693,0.356],[0.661,0.352],[0.641,0.352],[0.564,0.347],[0.494,0.356],[0.432,0.356],[0.445,0.352],[0.471,0.352]]};
+const HEAD = {"intro":[[0.468,0.25],[0.474,0.25],[0.514,0.258],[0.516,0.275],[0.521,0.281],[0.521,0.283],[0.522,0.283],[0.527,0.282],[0.528,0.272],[0.525,0.256],[0.523,0.25],[0.52,0.25],[0.52,0.25],[0.52,0.25],[0.517,0.25],[0.516,0.258],[0.52,0.265],[0.521,0.264],[0.522,0.26],[0.52,0.256],[0.518,0.257],[0.518,0.256],[0.519,0.258],[0.518,0.258],[0.518,0.258],[0.517,0.258],[0.519,0.262],[0.519,0.261],[0.519,0.258],[0.518,0.253],[0.515,0.271],[0.508,0.335],[0.505,0.332],[0.5,0.325],[0.498,0.32],[0.502,0.319],[0.499,0.319],[0.5,0.319],[0.5,0.318],[0.499,0.318]],"idle":[[0.5,0.329],[0.499,0.322],[0.501,0.32],[0.503,0.319],[0.502,0.319],[0.502,0.318],[0.5,0.318],[0.499,0.318],[0.5,0.318],[0.499,0.317],[0.499,0.317],[0.499,0.317],[0.499,0.319],[0.499,0.319],[0.499,0.32],[0.498,0.32],[0.499,0.32],[0.498,0.321],[0.498,0.325]],"jab":[[0.5,0.32],[0.497,0.332],[0.476,0.346],[0.446,0.347],[0.43,0.335],[0.467,0.336],[0.671,0.307],[0.516,0.286],[0.398,0.262],[0.434,0.293],[0.455,0.305],[0.471,0.32],[0.493,0.326]],"hook":[[0.495,0.323],[0.471,0.334],[0.423,0.349],[0.353,0.365],[0.334,0.367],[0.331,0.366],[0.332,0.366],[0.312,0.345],[0.446,0.374],[0.599,0.351],[0.732,0.321],[0.735,0.31],[0.74,0.315],[0.717,0.327],[0.573,0.354],[0.512,0.339]],"belly":[[0.507,0.339],[0.516,0.349],[0.539,0.328],[0.565,0.304],[0.584,0.295],[0.601,0.292],[0.639,0.288],[0.651,0.291],[0.657,0.289],[0.65,0.285],[0.62,0.265],[0.563,0.25],[0.548,0.25],[0.536,0.25],[0.543,0.25],[0.547,0.25],[0.54,0.33],[0.516,0.334]],"beard":[[0.478,0.334],[0.361,0.323],[0.276,0.333],[0.303,0.382],[0.277,0.378],[0.268,0.377],[0.268,0.375],[0.264,0.374],[0.307,0.36],[0.305,0.359],[0.305,0.36],[0.293,0.367],[0.697,0.332],[0.754,0.33],[0.8,0.337],[0.8,0.337],[0.8,0.337],[0.8,0.313],[0.8,0.342],[0.614,0.351],[0.516,0.328]],"lightA":[[0.571,0.344],[0.719,0.374],[0.717,0.37],[0.709,0.362],[0.701,0.363],[0.697,0.362],[0.697,0.362]],"lightB":[[0.313,0.389],[0.285,0.389],[0.273,0.364],[0.28,0.362],[0.228,0.33],[0.228,0.33],[0.309,0.363]],"heavy":[[0.755,0.367],[0.8,0.372],[0.8,0.361],[0.676,0.34],[0.513,0.338],[0.386,0.329],[0.329,0.321],[0.374,0.3],[0.343,0.317],[0.392,0.297],[0.36,0.313],[0.382,0.319],[0.452,0.318],[0.554,0.331]],"dizzy":[[0.625,0.354],[0.598,0.358],[0.547,0.361],[0.513,0.359],[0.455,0.356],[0.432,0.352],[0.44,0.347],[0.468,0.346],[0.495,0.347],[0.531,0.349],[0.553,0.354],[0.566,0.355],[0.562,0.355],[0.548,0.353],[0.529,0.352],[0.529,0.352],[0.548,0.353],[0.561,0.356],[0.56,0.356],[0.553,0.354],[0.529,0.349],[0.495,0.347],[0.472,0.344],[0.443,0.346],[0.434,0.351],[0.46,0.356],[0.509,0.359],[0.549,0.361],[0.599,0.358],[0.621,0.356]],"fall":[[0.365,0.342],[0.664,0.332],[0.395,0.326],[0.615,0.327],[0.522,0.51],[0.441,0.28],[0.593,0.258],[0.22,0.25],[0.591,0.499],[0.517,0.297],[0.542,0.282],[0.543,0.285],[0.532,0.383],[0.54,0.525],[0.535,0.523],[0.526,0.508],[0.525,0.5],[0.524,0.5],[0.524,0.498],[0.525,0.5],[0.525,0.505],[0.526,0.506],[0.524,0.505],[0.523,0.504],[0.524,0.502],[0.525,0.502],[0.524,0.502],[0.523,0.502],[0.523,0.502],[0.523,0.502],[0.524,0.502],[0.524,0.502],[0.524,0.502]],"taunt":[[0.502,0.318],[0.523,0.331],[0.689,0.331],[0.8,0.291],[0.8,0.307],[0.757,0.335],[0.715,0.315],[0.715,0.311],[0.714,0.31],[0.774,0.307],[0.764,0.308],[0.709,0.31],[0.764,0.308],[0.762,0.307],[0.762,0.309],[0.719,0.313],[0.781,0.295],[0.625,0.289],[0.575,0.307],[0.548,0.32],[0.545,0.308],[0.542,0.311],[0.541,0.307],[0.542,0.308],[0.543,0.305],[0.539,0.309],[0.535,0.304],[0.534,0.303],[0.535,0.302],[0.53,0.306],[0.534,0.305],[0.532,0.305],[0.545,0.316],[0.524,0.343],[0.505,0.325],[0.5,0.323],[0.502,0.321]],"dodge":[[0.305,0.323],[0.22,0.335],[0.22,0.333],[0.22,0.333],[0.398,0.409],[0.514,0.416],[0.532,0.327],[0.518,0.414],[0.579,0.419],[0.516,0.41],[0.519,0.409],[0.58,0.415],[0.518,0.41],[0.517,0.409],[0.522,0.416],[0.555,0.387],[0.512,0.305],[0.528,0.298],[0.538,0.293],[0.517,0.266],[0.516,0.264],[0.527,0.263],[0.498,0.263],[0.489,0.256],[0.494,0.264],[0.505,0.328],[0.489,0.322]]};
 function head() { const l = HEAD[cur]; if (!l) return [.5, .35]; const q = clamp((CLIPS[cur].v.currentTime || 0) * 12, 0, l.length - 1), i = q | 0, a = l[i], b = l[Math.min(i + 1, l.length - 1)]; return [a[0] + (b[0] - a[0]) * (q - i), a[1] + (b[1] - a[1]) * (q - i)]; }
 
 /* ---------- 鏡頭 ---------- */
-const cam = { x: 0, y: 0, z: 1.14, r: 0, near: 0 };
+const cam = { x: 0, y: 0, z: 1.07, r: 0, near: 0, base: 1.07 };
 function camera(dt) {
-  const W = stage.clientWidth, H = stage.clientHeight, t = G.clock, k = calm ? .3 : 1, playing = G.phase === 'play' || G.phase === 'down';
+  const W = stage.clientWidth, H = stage.clientHeight, t = G.clock, k = calm ? .3 : 1, playing = G.phase === 'play' || G.phase === 'down' || G.phase === 'intro';
   const d = P.s === 'dodge' ? Math.sin(Math.PI * clamp(P.t / P.dur)) ** .6 * P.side : 0, floor = G.phase === 'down' && G.who === P, lying = cur === 'fall';
   cam.x = damp(cam.x, d, 26, dt); cam.near = damp(cam.near, F.s === 'tell' || F.s === 'strike' ? .05 : playing ? .025 * Math.sin(t * .8) + .02 * Math.sin(t * .47) : 0, 4, dt);
   const step = playing && !floor ? 1 : .25, hop = Math.abs(Math.sin(t * 4.1)) * step * k; // 跳步
   G.shake = damp(G.shake, 0, 8, dt); G.hurt = damp(G.hurt, 0, 5, dt); G.zoom = damp(G.zoom, 0, 5, dt); P.push = damp(P.push || 0, 0, 8, dt);
   const s = calm ? 0 : G.shake * 60;
-  cam.r = damp(cam.r, floor ? 11 : 0, 5, dt); cam.y = damp(cam.y, floor ? .1 : lying ? (G.phase === 'win' ? -.21 : -.05) : 0, lying ? 2.5 : 5, dt);
-  cam.z = damp(cam.z, floor ? 1.55 : lying ? (G.phase === 'win' ? 1.46 : 1.2) : 1.14, 4, dt);
+  cam.r = damp(cam.r, floor ? 11 : 0, 5, dt); cam.y = damp(cam.y, floor ? .1 : lying ? (G.phase === 'win' ? -.17 : -.04) : G.phase === 'lose' ? -.02   : .015, lying ? 2.5 : 5, dt);
+  cam.z = damp(cam.z, floor ? 1.55 : lying ? (G.phase === 'win' ? 1.4 : 1.16) : cam.base, 4, dt);
   const z = cam.z + cam.near * k + Math.abs(cam.x) * .26 * k + G.zoom * .08 * k - P.push * .05 + Math.abs(kick.x) * 2.2 * k; kick.x = damp(kick.x, 0, 9, dt); kick.r = damp(kick.r, 0, 9, dt);
   const x = kick.x * W * k - cam.x * W * .11 * k + Math.sin(t * 2.05) * W * .014 * step * k + rnd(-s, s), y = cam.y * H - hop * H * .009 + rnd(-s, s) * .8;
   const rot = cam.r + kick.r * k + cam.x * 3.5 * k + Math.sin(t * 2.05) * .5 * step * k; cam.rot = rot; cam.fz = Math.max(1.06, z);
@@ -250,14 +269,15 @@ function camera(dt) {
 
 /* ---------- 前景：你的手套、汗水、訊息泡泡、暈眩星星 ---------- */
 const gloveImg = new Image(); gloveImg.src = 'glove.webp';
-let VW = 0, VH = 0; function size() { const q = Math.min(devicePixelRatio || 1, 2); VW = stage.clientWidth; VH = stage.clientHeight; fx.width = VW * q; fx.height = VH * q; c.setTransform(q, 0, 0, q, 0, 0); }
+let VW = 0, VH = 0; function size() { const w = stage.clientWidth, h = stage.clientHeight, m = Math.max(w / 496, h / 864); Object.assign(film.style, { width: 496 * m + 'px', height: 864 * m + 'px', left: (w - 496 * m) / 2 + 'px', top: (h - 864 * m) / 2 + 'px' }); // 左右超出畫面的部分留著，鏡頭晃動時才不會露出黑邊
+  cam.base = w / h > .5 ? 1.12 : 1.07; const q = Math.min(devicePixelRatio || 1, 2); VW = stage.clientWidth; VH = stage.clientHeight; fx.width = VW * q; fx.height = VH * q; c.setTransform(q, 0, 0, q, 0, 0); }
 const hands = [-1, 1].map(s => ({ s, x: .5 + s * .3, y: 1.3, k: 1 }));
 // 拳頭要停在他臉上：出拳時跟著臉，打中後再往前帶一點
 function aim(s, k) {
-  if (!P.hit) { const [fx_, fy] = face(), idle = F.s !== 'open' && F.s !== 'tell' && F.s !== 'strike'; P.aim = [fx_ + s * VW * .035, fy + VH * (idle ? .06 : -.018)]; }
-  const u = VW * SIZE * k / 560, thru = P.hit ? -s * VW * .035 : 0; return [(P.aim[0] + thru + s * 60 * u) / VW, (P.aim[1] + 80 * u) / VH];
+  if (!P.hit) { const [fx_, fy] = face(), idle = F.s !== 'open' && F.s !== 'tell' && F.s !== 'strike'; P.aim = [fx_ + s * VW * .035, fy + VH * (idle ? .05 : .005)]; }
+  const u = VW * SIZE * k / 560, thru = P.hit ? -s * VW * .035 : 0; return [(P.aim[0] + thru + s * 5 * u) / VW, (P.aim[1] + 80 * u) / VH];
 }
-const SIZE = .48;
+const SIZE = .46;
 function glove(h, dt) {
   const s = h.s, t = G.clock, playing = G.phase === 'play', mine = P.side === s; let x = .5 + s * .31, y = .83 - .012 * Math.sin(t * 4.1 + s) - (cam.hop || 0) * .008, k = 1, sp = 14, ex = .5 + s * .5, ey = 1.28;
   if (G.phase !== 'play' && !(G.phase === 'down' && G.who === F)) { y = 1.5; sp = 7; }
@@ -275,21 +295,21 @@ function glove(h, dt) {
   for (let i = 0; i < N; i++) { const w = iw * u * (1 + grow * i / N); c.drawImage(gloveImg, 0, cut + 800 / N * i, iw, 800 / N, -w / 2, tp + len / N * i, w, len / N + 1); }
   c.drawImage(gloveImg, 0, 0, iw, cut, -iw / 2 * u, -sy * u, iw * u, cut * u); c.restore();
 }
-const bits = []; function face() { const [hx, hy] = head(), q = Math.max(VW / 496, VH / 864) * (cam.fz || 1.14), a = (cam.rot || 0) * Math.PI / 180, x = (hx - .5) * 496 * q, y = (hy - .5) * 864 * q; return [VW / 2 + (cam.px || 0) + x * Math.cos(a) - y * Math.sin(a), VH / 2 + (cam.py || 0) + x * Math.sin(a) + y * Math.cos(a)]; }
+const bits = []; function face() { const [hx, hy] = head(), q = Math.max(VW / 496, VH / 864) * (cam.fz || 1.07), a = (cam.rot || 0) * Math.PI / 180, x = (hx - .5) * 496 * q, y = (hy - .5) * 864 * q; return [VW / 2 + (cam.px || 0) + x * Math.cos(a) - y * Math.sin(a), VH / 2 + (cam.py || 0) + x * Math.sin(a) + y * Math.cos(a)]; }
 function spark(n, pow, col, dir = 0) { const [x, y] = face(); if (calm) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(.3, 1) * pow * VW * 1.5, o = VW * rnd(.05, .13); bits.push({ x: x + dir * VW * .05 + Math.cos(a) * o, y: y + Math.sin(a) * o, vx: Math.cos(a) * v - dir * v * .7, vy: Math.sin(a) * v - VW * .35, t: rnd(.3, .65), r: rnd(1.4, 4.2) * Math.sqrt(pow), col }); } if (bits.length > 160) bits.splice(0, bits.length - 160); }
 const bubble = { on: false, t: 0, fly: 0, go: false };
 function drawBubble(dt) {
   if (!bubble.on) return; bubble.t += dt; if (bubble.go) bubble.fly += dt / FLY; if (bubble.fly > 1.7) { bubble.on = false; return; }
   const f = bubble.fly, e = f * f, w = VW * (.1 + .12 * clamp(bubble.t / .7) + 1.05 * e), x = VW * (.27 + .23 * Math.min(1, f)) + (cam.px || 0) * (1 + 3 * e), y = VH * (.4 + .06 * f) + Math.sin(bubble.t * 22) * 2, h = w * .62;
   c.save(); c.globalAlpha = f > 1.2 ? clamp((1.7 - f) * 2) : 1; c.translate(x, y); c.rotate(Math.sin(bubble.t * 9) * .06 + f * .25);
-  c.shadowColor = '#58e07a'; c.shadowBlur = 18; const gr = c.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#8df0a0'); gr.addColorStop(1, '#35b85a'); c.fillStyle = gr;
+  c.shadowColor = '#ffffff'; c.shadowBlur = 18; const gr = c.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#cfe3f5'); c.fillStyle = gr;
   c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, h * .32); c.moveTo(w * .22, h * .42); c.lineTo(w * .4, h * .3); c.lineTo(w * .46, h * .78); c.closePath(); c.fill(); c.shadowBlur = 0;
-  c.fillStyle = '#0c3319'; c.font = `${w * .3}px Huninn,"PingFang TC",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('已讀', 0, h * .03); c.restore();
+  c.fillStyle = '#17324d'; c.font = `${w * .3}px Huninn,"PingFang TC",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('已讀', 0, h * .03); c.restore();
 }
 function star(x, y, r, a) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a + i * Math.PI / 5, m = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(q) * m, y + Math.sin(q) * m); } c.closePath(); c.fill(); }
 function front(dt, raw) {
   c.clearRect(0, 0, VW, VH);
-  if (F.s === 'open' && G.phase === 'play' && F.t > .16) { const [x, y] = face(), left = clamp((F.dur - F.t) / .3); c.globalAlpha = left; c.fillStyle = '#ffd34d'; for (let i = 0; i < 4; i++) { const a = G.clock * 5 + i * 1.571; if (i || 1) star(x + Math.cos(a) * VW * .17, y - VH * .095 + Math.sin(a) * VH * .016, VW * (.022 + .006 * Math.sin(a)), a); } c.globalAlpha = 1; }
+  if (F.s === 'open' && G.phase === 'play' && F.t > .16) { const [x, y] = face(), left = clamp((F.dur - F.t) / .3); c.globalAlpha = left; c.fillStyle = '#ffd34d'; for (let i = 0; i < 4; i++) { const a = G.clock * 5 + i * 1.571; if (i || 1) star(x + Math.cos(a) * VW * .23, y - VH * .1 + Math.sin(a) * VH * .016, VW * (.022 + .006 * Math.sin(a)), a); } c.globalAlpha = 1; }
   for (let i = bits.length; i--;) { const b = bits[i]; b.t -= dt; if (b.t <= 0) { bits.splice(i, 1); continue; } b.vy += VW * 3.2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; c.globalAlpha = clamp(b.t * 3); c.strokeStyle = b.col; c.lineWidth = b.r; c.lineCap = 'round'; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x - b.vx * .018, b.y - b.vy * .018); c.stroke(); } c.globalAlpha = 1;
   if (flash.t > 0) { flash.t -= raw; const a = clamp(flash.t / .13), R = VW * (.13 + .16 * (1 - a)) * Math.sqrt(flash.p), gr = c.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, R); gr.addColorStop(0, `rgba(255,248,230,${.85 * a})`); gr.addColorStop(.45, `rgba(255,236,200,${.35 * a})`); gr.addColorStop(1, 'rgba(255,236,200,0)'); c.fillStyle = gr; c.fillRect(flash.x - R, flash.y - R, R * 2, R * 2); }
   drawBubble(dt); const first = P.s === 'punch' ? P.side : 0; for (const h of hands) if (h.s === first) glove(h, raw); for (const h of hands) if (h.s !== first) glove(h, raw);
@@ -304,17 +324,17 @@ addEventListener('pointermove', e => { const s = ptr.get(e.pointerId); if (!s ||
 const lift = e => { const s = ptr.get(e.pointerId); if (!s) return; ptr.delete(e.pointerId); if (s.block) return unblock(); if (!s.used && e.type === 'pointerup') { const r = stage.getBoundingClientRect(); act(s.big ? 'heavy' : s.x < r.left + r.width / 2 ? 'pl' : 'pr'); } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 function unblock() { P.hold = false; if (P.s === 'block') set(P, 'idle'); if (P.buf === 'block') P.buf = null; }
 const KEY = { KeyJ: 'pl', KeyK: 'pr', KeyZ: 'pl', KeyX: 'pr', KeyA: 'dl', ArrowLeft: 'dl', KeyD: 'dr', ArrowRight: 'dr', KeyW: 'heavy', ArrowUp: 'heavy', KeyS: 'block', ArrowDown: 'block' };
-addEventListener('keydown', e => { const live = G.phase === 'play' || G.phase === 'down'; if ((e.code === 'Escape' || e.code === 'KeyP') && live) return pause(!G.paused); const a = KEY[e.code]; if (!a || e.repeat || G.paused || !live) return; e.preventDefault(); act(a); });
+addEventListener('keydown', e => { const live = G.phase === 'play' || G.phase === 'down' || G.phase === 'intro'; if ((e.code === 'Escape' || e.code === 'KeyP') && live) return pause(!G.paused); const a = KEY[e.code]; if (!a || e.repeat || G.paused || !live) return; e.preventDefault(); act(a); });
 addEventListener('keyup', e => { if (KEY[e.code] === 'block') unblock(); });
 addEventListener('contextmenu', e => e.preventDefault());
-function pause(p) { if ((G.phase !== 'play' && G.phase !== 'down') || G.paused === p) return; G.paused = p; ptr.clear(); unblock(); const v = CLIPS[cur].v; if (p) v.pause(); else { wake(); if (!over()) v.play().catch(() => {}); } ui(); }
+function pause(p) { if ((G.phase !== 'play' && G.phase !== 'down' && G.phase !== 'intro') || G.paused === p) return; G.paused = p; ptr.clear(); unblock(); const v = CLIPS[cur].v; if (p) v.pause(); else { wake(); if (!over()) v.play().catch(() => {}); } ui(); }
 addEventListener('blur', () => { if (!touch.matches) pause(true); }); // 手機從底部上滑會短暫失焦，不能算暫停；真的離開由下面處理
  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); else if (!G.paused && LOOP[cur]) CLIPS[cur].v?.play().catch(() => {}); });
 
 /* ---------- 介面 ---------- */
 let frames = 0, slowN = 0;
 function ui() {
-  const p = G.phase, done = p === 'win' || p === 'lose', open = p === 'menu' || done || G.paused; $('panel').hidden = !open; $('hud').hidden = p === 'menu' || done; $('how').hidden = done; $('lv').hidden = G.paused; $('lv-' + level).checked = true; if (open && !G.paused) msgT = 0; $('cast').hidden = open; $('heavy').hidden = open; $('quote').hidden = G.paused; $('stats').hidden = !done;
+  const p = G.phase, done = p === 'win' || p === 'lose', open = p === 'menu' || done || G.paused; $('panel').hidden = !open; $('hud').hidden = p === 'menu' || done; $('how').hidden = done; $('lv').hidden = G.paused; $('lv-' + level).checked = true; if (open && !G.paused) msgT = 0; $('cast').hidden = open; $('heavy').hidden = open || p === 'intro'; $('quote').hidden = G.paused; $('stats').hidden = !done;
   if (done) {
     $('quote').textContent = draw(p, p === 'win' ? WIN : LOSE); const lost = p === 'win' ? F : P, ko = lost.downs > 1 || lost.hp <= 0; $('h').textContent = p === 'win' ? (ko ? 'KO 勝！' : '判定勝！') : ko ? '聖誕老人被擊倒了' : '判定落敗';
     $('say').textContent = `${D.name}難度，打了 ${Math.round(G.t)} 秒，命中 ${P.landed} 拳，完美閃避 ${P.perfect} 次。`; $('go').textContent = '再打一場';
@@ -361,10 +381,10 @@ async function load() {
     $('go').textContent = `載入中 ${Math.round(++done / names.length * 100)}%`;
   }));
 }
-const poster = new Image(); poster.onload = () => { if (!CLIPS.idle.v?.currentTime) g.drawImage(poster, 0, 0, film.width, film.height); }; poster.src = 'poster.jpg';
+const poster = new Image(); poster.onload = () => { if (G.phase === 'menu') g.drawImage(poster, 0, 0, film.width, film.height); }; poster.src = 'poster.jpg';
 size(); new ResizeObserver(size).observe(stage); ui();
-load().then(() => { CLIPS.idle.v.play().catch(() => {}); $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop); }, () => { $('say').textContent = '影片載入失敗，請檢查網路後重新整理。'; $('go').textContent = '載入失敗'; });
-window.game = { G, P, F, D, CLIPS, LINES, act, attack, pick, knock, unblock, get cur() { return cur; }, get delays() { return delays; } }; // 測試用
+load().then(() => { $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop); }, () => { $('say').textContent = '影片載入失敗，請檢查網路後重新整理。'; $('go').textContent = '載入失敗'; });
+window.game = { G, P, F, D, CLIPS, LINES, act, attack, mock, fight, pick, knock, unblock, get cur() { return cur; }, get delays() { return delays; } }; // 測試用
 }
 </script>
 </body>
