@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#050b0b;color:var(--paper);font:16px/1.45 Huninn,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-#stage{position:fixed;inset:0;margin:auto;max-width:calc(100vh * .64);max-width:calc(100dvh * .64);overflow:hidden;touch-action:none;background:#07100f}
+#stage{position:fixed;inset:0;margin:auto;max-width:calc(100vh * .6);max-width:calc(100dvh * .6);overflow:hidden;touch-action:none;background:#07100f}
 #film{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);will-change:transform}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #vids{position:absolute;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none}#vids video{position:absolute;width:2px;height:2px}
@@ -28,7 +28,7 @@ body{margin:0;background:#050b0b;color:var(--paper);font:16px/1.45 Huninn,"PingF
 .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pill{pointer-events:auto;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff6e2d9;color:var(--ink);white-space:nowrap}
-#msg{position:absolute;inset:15% 12px auto;text-align:center;font-size:clamp(36px,12vmin,64px);line-height:1.05;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
+#msg{position:absolute;inset:max(15%,116px) 12px auto;text-align:center;font-size:clamp(36px,12vmin,64px);line-height:1.05;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
 #cast{position:absolute;inset:auto 14px calc(28px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:min(460px,calc(100% - 28px));display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:14px;background:#050b0be0;font-size:17px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .15s}#cast b{flex:none;font-weight:400;font-size:14px;padding:3px 8px;border-radius:8px;background:var(--red)}
 #heavy{display:none;position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:76px;height:76px;margin-left:-38px;padding:0;border:3px solid var(--paper);border-radius:50%;background:var(--gold);color:var(--ink);font-size:20px;touch-action:none}#heavy:active{background:var(--paper)}@media(pointer:coarse){#heavy{display:block}}
 #panel{position:absolute;inset:auto 0 0;background:var(--teal);padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px))}
@@ -43,7 +43,7 @@ fieldset{border:0;margin:0 0 12px;padding:0;display:flex;gap:8px;align-items:cen
 <body>
 <div id="stage">
 <div id="vids"></div>
-<canvas id="film" width="496" height="864" aria-label="拳擊擂台"></canvas><div id="dark"></div><canvas id="fx"></canvas><div id="hurt"></div>
+<canvas id="film" width="676" height="1044" aria-label="拳擊擂台"></canvas><div id="dark"></div><canvas id="fx"></canvas><div id="hurt"></div>
 <div id="hud" hidden><div class="row"><div>聖誕老人<div class="bar"><i id="hp"></i></div><div class="bar st"><i id="st"></i></div></div><div id="time">60</div><div>鬍子小哥<div class="bar r"><i id="ohp"></i></div></div></div>
 <div class="btns"><button class="pill" id="snd" aria-pressed="true">音效開</button><button class="pill" id="pause">暫停</button></div></div>
 <div id="msg" aria-live="polite"></div><button id="heavy" tabindex="-1" hidden>重拳</button><div id="cast"><b>主播</b><span id="line"></span></div>
@@ -86,9 +86,17 @@ function show(name, rate = 1, f = .1) {
   if (old !== v) { old.pause(); old.currentTime = 0; } else v.currentTime = 0; // 用完先倒回開頭，下次才能馬上播
   cur = name; cue = 0; base = rate; setRate = 0; speed(rate); v.play().catch(() => {});
 }
+// 影片畫在中間，四周用鏡射的背景補滿，鏡頭才能往後拉
+const EX = 90, TOP = 70, BOT = 110;
+function put(src) {
+  const X = EX + 496, Y = TOP + 864, W = film.width; g.drawImage(src, EX, TOP, 496, 864);
+  const flip = (tx, ty, sx, sy, a) => { g.save(); g.translate(tx, ty); g.scale(sx, sy); g.drawImage(film, ...a); g.restore(); };
+  flip(EX, 0, -1, 1, [EX, TOP, EX, 864, 0, TOP, EX, 864]); flip(X, 0, -1, 1, [X - EX, TOP, EX, 864, -EX, TOP, EX, 864]);
+  flip(0, TOP, 1, -1, [0, TOP, W, 30, 0, 0, W, TOP]); flip(0, Y, 1, -1, [0, Y - 44, W, 44, 0, -BOT, W, BOT]);
+}
 function paint(dt) {
   const v = CLIPS[cur].v; if (!v) return;
-  if (v.readyState >= 2 && !v.seeking) { if (!fresh) { fresh = true; if (G.phase === 'play') delays.push(performance.now() - shownAt); } g.globalAlpha = 1; g.drawImage(v, 0, 0, film.width, film.height); }
+  if (v.readyState >= 2 && !v.seeking) { if (!fresh) { fresh = true; if (G.phase === 'play') delays.push(performance.now() - shownAt); } g.globalAlpha = 1; put(v); }
   if (fresh && fade > 0) { g.globalAlpha = clamp(fade / fadeLen); g.drawImage(snap, 0, 0); g.globalAlpha = 1; fade -= dt; } // 新影片還沒準備好就先停在舊畫面，不會閃黑
 }
 const over = () => { const v = CLIPS[cur].v; return !LOOP[cur] && (v.ended || v.currentTime >= v.duration - .03); };
@@ -156,7 +164,7 @@ function contact(s, pow, d) { // 拳頭碰到他：整個人被打歪、閃一�
 function land() { // 玩家的拳到了
   const h = P.heavy, open = F.s === 'open', tell = F.s === 'tell', s = P.side; let free = F.s === 'taunt'; if (F.s === 'down') return;
   if (free && F.kind === 'dodge' && F.t < .5) return; // 還在閃，打不到
-  if (!open && !tell && !free && F.s !== 'strike' && G.t > 3 && G.t > G.mock && Math.random() < (h ? .5 : .3)) { mock('dodge'); return; }
+  if (!open && !tell && !free && F.s !== 'strike' && G.t > 3 && G.t > G.mock && Math.random() < (h ? .6 : .42)) { mock('dodge'); return; }
   if (!open && !tell && !free && F.s !== 'strike') { // 被他擋下
     F.guard = .32; contact(s, .45, 0); G.stop = .05; if (msgT <= 0) say('被擋住', .35); sfx.block(); cast('guard', 0, .4); spark(5, 1, '#ffffff'); G.shake = .06;
     if (h) { F.hp -= 3; if (Math.random() < .35) { set(F, 'open', .8); F.hits = 3; F.crit = false; say('破防！'); show('heavy', 1, .06); } }
@@ -174,7 +182,7 @@ function land() { // 玩家的拳到了
   if (F.hp <= 0) knock(F);
 }
 function mock(kind) { // 嘲諷：這時候他沒防備，打得到就賺到
-  F.kind = kind; F.combo = 0; F.chain = 0; set(F, 'taunt', kind === 'dodge' ? 2.15 : 2.95); G.mock = G.t + 9; show(kind, 1, kind === 'dodge' ? .03 : .1); cast(kind === 'dodge' ? 'miss' : 'taunt', 2); if (kind === 'dodge') say('閃～', .5);
+  F.kind = kind; F.combo = 0; F.chain = 0; set(F, 'taunt', kind === 'dodge' ? 2.15 : 2.95); G.mock = G.t + 4.5; show(kind, 1, kind === 'dodge' ? .03 : .1); cast(kind === 'dodge' ? 'miss' : 'taunt', 2); if (kind === 'dodge') say('閃～', .5);
 }
 function attack(kind, q = 1) {
   F.kind = kind; F.side = Math.random() < .5 ? -1 : 1; const rage = F.hp < 50 || F.downs;
@@ -221,7 +229,7 @@ function step(dt) {
   if (G.phase !== 'play') return;
   if (P.buf) { P.bufT -= dt; const b = P.buf, left = P.bufT; P.buf = null; if (left > 0) { act(b); if (P.buf) P.bufT = left; } }
   const rage = F.hp < 50 || F.downs;
-  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { if (G.t > 6 && G.t > G.mock && G.t < LEN - 5 && Math.random() < .3) return mock('taunt'); const r = Math.random(), n = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : G.t > 4 && n < .24 ? 'belly' : G.t > 4 && n < .48 ? 'beard' : n < .75 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
+  if (F.s === 'idle') { if ((F.gap -= dt) <= 0) { if (G.t > 4 && G.t > G.mock && G.t < LEN - 4 && Math.random() < .55) return mock('taunt'); const r = Math.random(), n = Math.random(); attack(G.t > 7 && r < D.ball ? 'ball' : G.t > 4 && n < .24 ? 'belly' : G.t > 4 && n < .48 ? 'beard' : n < .75 ? 'hook' : 'jab'); F.combo = Math.random() < D.combo * (rage ? 1 : .35) ? 1 : 0; } }
   else if (F.s === 'tell') { if (F.t >= F.dur) { F.told = F.dur; set(F, 'strike', .34); bubble.go = true; sfx.whoosh(); } }
   else if (F.s === 'strike') { if (!F.hit && F.t >= (F.kind === 'ball' ? FLY : LAND)) { F.hit = true; impact(); } }
   else if (F.t >= F.dur && F.s !== 'down') { if (F.s === 'taunt') cast('missed', 0, .5); const again = F.s === 'recover' && F.combo; set(F, 'idle'); F.gap = rnd(.55, 1.15) * D.gap * (rage ? .75 : 1); if (again) { F.combo = 0; attack(Math.random() < .5 ? 'jab' : 'hook', .85); } }
@@ -259,7 +267,7 @@ function camera(dt) {
   G.shake = damp(G.shake, 0, 8, dt); G.hurt = damp(G.hurt, 0, 5, dt); G.zoom = damp(G.zoom, 0, 5, dt); P.push = damp(P.push || 0, 0, 8, dt);
   const s = calm ? 0 : G.shake * 60;
   cam.r = damp(cam.r, floor ? 11 : 0, 5, dt); cam.y = damp(cam.y, floor ? .1 : lying ? (G.phase === 'win' ? -.17 : -.04) : G.phase === 'lose' ? -.02   : .015, lying ? 2.5 : 5, dt);
-  cam.z = damp(cam.z, floor ? 1.55 : lying ? (G.phase === 'win' ? 1.4 : 1.16) : cam.base, 4, dt);
+  cam.z = damp(cam.z, floor ? 1.55 : lying ? (G.phase === 'win' ? 1.45 : 1.16) : cam.base, 4, dt);
   const z = cam.z + cam.near * k + Math.abs(cam.x) * .26 * k + G.zoom * .08 * k - P.push * .05 + Math.abs(kick.x) * 2.2 * k; kick.x = damp(kick.x, 0, 9, dt); kick.r = damp(kick.r, 0, 9, dt);
   const x = kick.x * W * k - cam.x * W * .11 * k + Math.sin(t * 2.05) * W * .014 * step * k + rnd(-s, s), y = cam.y * H - hop * H * .009 + rnd(-s, s) * .8;
   const rot = cam.r + kick.r * k + cam.x * 3.5 * k + Math.sin(t * 2.05) * .5 * step * k; cam.rot = rot; cam.fz = Math.max(1.06, z);
@@ -269,8 +277,8 @@ function camera(dt) {
 
 /* ---------- 前景：你的手套、汗水、訊息泡泡、暈眩星星 ---------- */
 const gloveImg = new Image(); gloveImg.src = 'glove.webp';
-let VW = 0, VH = 0; function size() { const w = stage.clientWidth, h = stage.clientHeight, m = Math.max(w / 496, h / 864); Object.assign(film.style, { width: 496 * m + 'px', height: 864 * m + 'px', left: (w - 496 * m) / 2 + 'px', top: (h - 864 * m) / 2 + 'px' }); // 左右超出畫面的部分留著，鏡頭晃動時才不會露出黑邊
-  cam.base = w / h > .5 ? 1.12 : 1.07; const q = Math.min(devicePixelRatio || 1, 2); VW = stage.clientWidth; VH = stage.clientHeight; fx.width = VW * q; fx.height = VH * q; c.setTransform(q, 0, 0, q, 0, 0); }
+let VW = 0, VH = 0; function size() { const w = stage.clientWidth, h = stage.clientHeight, m = Math.max(w / 560, h / 1044); cam.m = m; Object.assign(film.style, { width: 676 * m + 'px', height: 1044 * m + 'px', left: (w - 676 * m) / 2 + 'px', top: (h - 1044 * m) / 2 + 'px' }); // 左右超出畫面的部分留著，鏡頭晃動時才不會露出黑邊
+   const q = Math.min(devicePixelRatio || 1, 2); VW = stage.clientWidth; VH = stage.clientHeight; fx.width = VW * q; fx.height = VH * q; c.setTransform(q, 0, 0, q, 0, 0); }
 const hands = [-1, 1].map(s => ({ s, x: .5 + s * .3, y: 1.3, k: 1 }));
 // 拳頭要停在他臉上：出拳時跟著臉，打中後再往前帶一點
 function aim(s, k) {
@@ -295,7 +303,7 @@ function glove(h, dt) {
   for (let i = 0; i < N; i++) { const w = iw * u * (1 + grow * i / N); c.drawImage(gloveImg, 0, cut + 800 / N * i, iw, 800 / N, -w / 2, tp + len / N * i, w, len / N + 1); }
   c.drawImage(gloveImg, 0, 0, iw, cut, -iw / 2 * u, -sy * u, iw * u, cut * u); c.restore();
 }
-const bits = []; function face() { const [hx, hy] = head(), q = Math.max(VW / 496, VH / 864) * (cam.fz || 1.07), a = (cam.rot || 0) * Math.PI / 180, x = (hx - .5) * 496 * q, y = (hy - .5) * 864 * q; return [VW / 2 + (cam.px || 0) + x * Math.cos(a) - y * Math.sin(a), VH / 2 + (cam.py || 0) + x * Math.sin(a) + y * Math.cos(a)]; }
+const bits = []; function face() { const [hx, hy] = head(), q = (cam.m || 1) * (cam.fz || 1.07), a = (cam.rot || 0) * Math.PI / 180, x = (hx - .5) * 496 * q, y = (hy * 864 + TOP - 522) * q; return [VW / 2 + (cam.px || 0) + x * Math.cos(a) - y * Math.sin(a), VH / 2 + (cam.py || 0) + x * Math.sin(a) + y * Math.cos(a)]; }
 function spark(n, pow, col, dir = 0) { const [x, y] = face(); if (calm) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(.3, 1) * pow * VW * 1.5, o = VW * rnd(.05, .13); bits.push({ x: x + dir * VW * .05 + Math.cos(a) * o, y: y + Math.sin(a) * o, vx: Math.cos(a) * v - dir * v * .7, vy: Math.sin(a) * v - VW * .35, t: rnd(.3, .65), r: rnd(1.4, 4.2) * Math.sqrt(pow), col }); } if (bits.length > 160) bits.splice(0, bits.length - 160); }
 const bubble = { on: false, t: 0, fly: 0, go: false };
 function drawBubble(dt) {
@@ -381,7 +389,7 @@ async function load() {
     $('go').textContent = `載入中 ${Math.round(++done / names.length * 100)}%`;
   }));
 }
-const poster = new Image(); poster.onload = () => { if (G.phase === 'menu') g.drawImage(poster, 0, 0, film.width, film.height); }; poster.src = 'poster.jpg';
+const poster = new Image(); poster.onload = () => { if (G.phase === 'menu') put(poster); }; poster.src = 'poster.jpg';
 size(); new ResizeObserver(size).observe(stage); ui();
 load().then(() => { $('go').disabled = false; $('go').textContent = '上擂台'; requestAnimationFrame(loop); }, () => { $('say').textContent = '影片載入失敗，請檢查網路後重新整理。'; $('go').textContent = '載入失敗'; });
 window.game = { G, P, F, D, CLIPS, LINES, act, attack, mock, fight, pick, knock, unblock, get cur() { return cur; }, get delays() { return delays; } }; // 測試用
